@@ -149,8 +149,8 @@ public class GroupService {
         Integer groupId = groupAdminUser.getGroupId();
 
         // 驗證目標使用者身分
-        if (groupAdminUser.getRole() != UserRole.SYSTEM_ADMIN
-                || targetUser.getRole() != UserRole.SYSTEM_ADMIN) {
+        if (groupAdminUser.getRole() == UserRole.SYSTEM_ADMIN
+                || targetUser.getRole() == UserRole.SYSTEM_ADMIN) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "不能移轉給系統管理員");
         }
 
