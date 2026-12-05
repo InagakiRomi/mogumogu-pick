@@ -1,0 +1,48 @@
+@import 'tailwindcss';
+@import 'tailwindcss-primeui';
+@plugin "daisyui";
+
+:root {
+  /* 米色 */
+  --light-beige-color: #fff9f2;
+  --light-beige-hover-color: #f9efe3;
+  --deep-beige-color: #f5e2d1;
+  --deep-beige-hover-color: #eed6c0;
+
+  /* 深粉 */
+  --deep-pink-color: #b2576b;
+  --deep-pink-hover-color: #a34c60;
+  --deep-pink-active-color: #8d3e51;
+
+  /* 咖啡色 */
+  --brown-color: #795638;
+  --deep-brown-color: #694638;
+
+  /* 文字大小 */
+  --font-size-title: 28px;
+  --font-size-heading: 24px;
+  --font-size-subtitle: 18px;
+  --font-size-body: 16px;
+
+  /* 文字粗細 */
+  --font-weight-regular: 400;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+}
+
+body {
+  /* 全站背景樣式 */
+  margin: 0;
+  min-height: 100dvh;
+  background-color: var(--surface);
+  background-image: url('@/assets/images/background.png');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+
+  /* 全站文字樣式 */
+  color: var(--deep-brown-color);
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-semibold);
+}
