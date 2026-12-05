@@ -65,7 +65,7 @@ function logout() {
             class="flex px-6 p-3 h-full lg:px-3 lg:py-2 align-items-center header-link border-left-2 lg:border-bottom-2 lg:border-left-none border-transparent font-medium cursor-pointer transition-colors transition-duration-150 p-ripple"
           >
             <Icon icon="lucide:utensils" class="mr-2" width="20" />
-            <span>餐廳一覽</span>
+            <span>餐廳清單</span>
           </RouterLink>
         </li>
 

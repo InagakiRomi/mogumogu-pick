@@ -7,6 +7,7 @@ import axios from 'axios'
 import AppButton from '@/components/common/AppButton.vue'
 import AppInput from '@/components/common/AppInput.vue'
 import MessageDialog from '@/components/common/MessageDialog.vue'
+import { useErrorDialog, isGlobalError } from '@/composables/useErrorDialog'
 import { authApi } from '@/api/authApi'
 import { useAuthStore } from '@/stores/authStore'
 
@@ -19,14 +20,7 @@ const password = ref('')
 const submitting = ref(false)
 
 // 錯誤視窗
-const errorVisible = ref(false)
-const errorMessage = ref('')
-
-/** 顯示錯誤訊息 */
-function showError(message: string) {
-  errorMessage.value = message
-  errorVisible.value = true
-}
+const { errorVisible, errorMessage, showError } = useErrorDialog()
 
 /** 使用者登入 */
 async function handleLogin() {
@@ -54,21 +48,13 @@ async function handleLogin() {
     // 離開目前頁面後不顯示錯誤
     if (router.currentRoute.value !== currentRoute) return
 
-    if (axios.isAxiosError(error)) {
-      // 已由Axios全域處理的錯誤
-      if (
-        error.code === 'ERR_NETWORK' ||
-        error.code === 'ECONNABORTED' ||
-        (error.response?.status ?? 0) >= 500
-      ) {
-        return
-      }
+    // 已由Axios全域處理的錯誤
+    if (isGlobalError(error)) return
 
-      // 帳號或密碼錯誤
-      if (error.response?.status === 401) {
-        showError('帳號或密碼錯誤')
-        return
-      }
+    // 帳號或密碼錯誤
+    if (axios.isAxiosError(error) && error.response?.status === 401) {
+      showError('帳號或密碼錯誤')
+      return
     }
 
     showError('登入失敗，請稍後再試')

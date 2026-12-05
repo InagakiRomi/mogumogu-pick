@@ -8,6 +8,7 @@ import AppButton from '@/components/common/AppButton.vue'
 import AppInput from '@/components/common/AppInput.vue'
 import AppSelect from '@/components/common/AppSelect.vue'
 import MessageDialog from '@/components/common/MessageDialog.vue'
+import { useErrorDialog, isGlobalError } from '@/composables/useErrorDialog'
 import { authApi } from '@/api/authApi'
 import type { UserRole } from '@/types/authType'
 
@@ -26,14 +27,7 @@ const roleOptions: { label: string; value: UserRole }[] = [
 ]
 
 // 錯誤視窗
-const errorVisible = ref(false)
-const errorMessage = ref('')
-
-/** 顯示錯誤訊息 */
-function showError(message: string) {
-  errorMessage.value = message
-  errorVisible.value = true
-}
+const { errorVisible, errorMessage, showError } = useErrorDialog()
 
 /** 使用者註冊 */
 async function handleRegister() {
@@ -62,21 +56,13 @@ async function handleRegister() {
     // 離開目前頁面後不顯示錯誤
     if (router.currentRoute.value !== currentRoute) return
 
-    if (axios.isAxiosError(error)) {
-      // 已由 Axios 全域處理的錯誤
-      if (
-        error.code === 'ERR_NETWORK' ||
-        error.code === 'ECONNABORTED' ||
-        (error.response?.status ?? 0) >= 500
-      ) {
-        return
-      }
+    // 已由Axios全域處理的錯誤
+    if (isGlobalError(error)) return
 
-      // 電子郵件已被註冊
-      if (error.response?.status === 409) {
-        showError('此電子郵件已被註冊')
-        return
-      }
+    // 電子郵件已被註冊
+    if (axios.isAxiosError(error) && error.response?.status === 409) {
+      showError('此電子郵件已被註冊')
+      return
     }
 
     showError('註冊失敗，請稍後再試')
