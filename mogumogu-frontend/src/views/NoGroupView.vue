@@ -19,7 +19,7 @@ function logout() {
     <Icon icon="lucide:users-round" width="56" />
 
     <h2 class="mt-3 mb-2">尚未加入群組</h2>
-    <p class="mt-0 mb-4">請先加入群組，即可開始使用相關功能。</p>
+    <p class="mt-0 mb-4">請先加入群組，即可開始使用相關功能</p>
 
     <div class="flex gap-3">
       <AppButton variant="beige" label="登出" icon="pi pi-sign-out" @click="logout" />

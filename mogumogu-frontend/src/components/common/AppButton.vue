@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import Button from 'primevue/button'
 
-withDefaults(defineProps<{ variant?: 'pink' | 'brown' | 'beige' }>(), {
+withDefaults(defineProps<{ variant?: 'pink' | 'brown' | 'beige' | 'green' | 'purple' }>(), {
   variant: 'pink',
 })
 </script>
@@ -32,6 +32,20 @@ withDefaults(defineProps<{ variant?: 'pink' | 'brown' | 'beige' }>(), {
   --app-button-color: var(--brown-color);
   --app-button-hover-color: var(--deep-brown-color);
   --app-button-active-color: var(--deep-brown-color);
+}
+
+/* 綠色按鈕 */
+.primary-button--green {
+  --app-button-color: var(--deep-green-color);
+  --app-button-hover-color: var(--deep-green-hover-color);
+  --app-button-active-color: var(--deep-green-active-color);
+}
+
+/* 紫色按鈕 */
+.primary-button--purple {
+  --app-button-color: var(--deep-purple-color);
+  --app-button-hover-color: var(--deep-purple-hover-color);
+  --app-button-active-color: var(--deep-purple-active-color);
 }
 
 /* 米色按鈕 */

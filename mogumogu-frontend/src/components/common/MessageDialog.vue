@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { Icon } from '@iconify/vue'
 import Dialog from 'primevue/dialog'
 import AppButton from './AppButton.vue'
 
@@ -28,14 +29,19 @@ const titles: Record<MessageType, string> = {
 }
 
 const dialogTitle = computed(() => props.title ?? titles[props.type])
-const isError = computed(() => props.type === 'error')
+const buttonVariant = computed(() => {
+  if (props.type === 'success') return 'green'
+  if (props.type === 'error') return 'pink'
+  if (props.type === 'info') return 'purple'
+  return 'brown'
+})
 
-// 所有訊息類型共用同一組 SVG，由 type 決定圖示路徑
-const iconPaths: Record<MessageType, string> = {
-  success: 'M5 12.5l4.5 4.5L19 7',
-  error: 'M12 3 2.5 20h19L12 3Z M12 9v5 M12 17.5v.01',
-  warning: 'M12 3 2.5 20h19L12 3Z M12 9v5 M12 17.5v.01',
-  info: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18 M12 11v5 M12 7.5v.01',
+// 依訊息類型使用對應的 Iconify 圖示
+const icons: Record<MessageType, string> = {
+  success: 'lucide:check',
+  error: 'lucide:triangle-alert',
+  warning: 'lucide:triangle-alert',
+  info: 'lucide:info',
 }
 </script>
 
@@ -56,27 +62,18 @@ const iconPaths: Record<MessageType, string> = {
       },
     }"
   >
-    <div class="message-dialog" :class="{ 'message-dialog--error': isError }">
+    <div class="message-dialog" :class="`message-dialog--${props.type}`">
       <button
         type="button"
         class="message-dialog__close"
         aria-label="關閉視窗"
         @click="visible = false"
       >
-        &times;
+        <Icon icon="lucide:x" width="26" height="26" />
       </button>
 
       <div class="message-dialog__icon" aria-hidden="true">
-        <svg
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2.2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        >
-          <path :d="iconPaths[props.type]" />
-        </svg>
+        <Icon :icon="icons[props.type]" width="32" height="32" />
       </div>
 
       <h2 class="message-dialog__title">{{ dialogTitle }}</h2>
@@ -85,7 +82,7 @@ const iconPaths: Record<MessageType, string> = {
       <AppButton
         type="button"
         class="message-dialog__action"
-        :variant="isError ? 'pink' : 'brown'"
+        :variant="buttonVariant"
         :label="props.buttonLabel"
         @click="visible = false"
       />
@@ -95,7 +92,7 @@ const iconPaths: Record<MessageType, string> = {
 
 <style scoped>
 .message-dialog {
-  /* 除 error 外，全部使用現有咖啡色 */
+  /* 預設使用咖啡色，依訊息類型覆寫 */
   --dialog-accent: var(--brown-color);
   --dialog-accent-hover: var(--deep-brown-color);
 
@@ -115,6 +112,16 @@ const iconPaths: Record<MessageType, string> = {
   --dialog-accent-hover: var(--deep-pink-hover-color);
 }
 
+.message-dialog--success {
+  --dialog-accent: var(--deep-green-color);
+  --dialog-accent-hover: var(--deep-green-hover-color);
+}
+
+.message-dialog--info {
+  --dialog-accent: var(--deep-purple-color);
+  --dialog-accent-hover: var(--deep-purple-hover-color);
+}
+
 .message-dialog__close {
   position: absolute;
   top: 12px;
@@ -123,8 +130,9 @@ const iconPaths: Record<MessageType, string> = {
   border: none;
   background: transparent;
   color: var(--dialog-accent);
-  font-size: 26px;
-  line-height: 1.2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   cursor: pointer;
 }
 
@@ -148,9 +156,12 @@ const iconPaths: Record<MessageType, string> = {
   background-color: var(--light-pink-color);
 }
 
-.message-dialog__icon svg {
-  width: 32px;
-  height: 32px;
+.message-dialog--success .message-dialog__icon {
+  background-color: var(--light-green-color);
+}
+
+.message-dialog--info .message-dialog__icon {
+  background-color: var(--light-purple-color);
 }
 
 .message-dialog__title {

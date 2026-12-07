@@ -24,6 +24,8 @@ import lombok.RequiredArgsConstructor;
 @Service
 @RequiredArgsConstructor
 public class GroupService {
+    private static final int MAX_GROUP_NAME_LENGTH = 32;
+
     private final GroupRepository groupRepository;
     private final UserRepository userRepository;
     private final RestaurantCategoryService restaurantCategoryService;
@@ -129,6 +131,16 @@ public class GroupService {
         GroupEntity groupEntity = groupRepository.findById(groupId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
                         "找不到群組"));
+
+        // 驗證群組名稱
+        if (groupName == null || groupName.isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "請輸入群組名稱");
+        }
+
+        if (groupName.trim().length() > MAX_GROUP_NAME_LENGTH) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "群組名稱最多 " + MAX_GROUP_NAME_LENGTH + " 個字");
+        }
 
         // 儲存新的群組名稱
         groupEntity.setGroupName(groupName.trim());

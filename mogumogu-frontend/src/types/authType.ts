@@ -18,6 +18,7 @@ export interface LoginRequest {
 /** 登入回應 */
 export interface LoginResponse {
   token: string
+  userId: number
   groupId: number
   role: UserRole
 }

@@ -17,6 +17,18 @@
   --deep-pink-hover-color: #a34c60;
   --deep-pink-active-color: #8d3e51;
 
+  /* 綠色 */
+  --light-green-color: #e7efe3;
+  --deep-green-color: #52744f;
+  --deep-green-hover-color: #456442;
+  --deep-green-active-color: #395437;
+
+  /* 紫色 */
+  --light-purple-color: #eee7f3;
+  --deep-purple-color: #795b92;
+  --deep-purple-hover-color: #694d81;
+  --deep-purple-active-color: #59416e;
+
   /* 咖啡色 */
   --brown-color: #795638;
   --deep-brown-color: #694638;

@@ -39,6 +39,9 @@ async function handleLogin() {
     // 儲存 Access Token
     authStore.setToken(response.token)
 
+    // 儲存 Access UserId
+    authStore.setUserId(response.userId)
+
     // 儲存 Access GroupId
     authStore.setGroupId(response.groupId)
 

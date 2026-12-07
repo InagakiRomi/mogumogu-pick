@@ -6,6 +6,9 @@ export const useAuthStore = defineStore('auth', () => {
   /** Access Token */
   const accessToken = ref<string | null>(localStorage.getItem('accessToken'))
 
+  /** Access UserId */
+  const accessUserId = ref<number | null>(Number(localStorage.getItem('accessUserId')) || null)
+
   /** Access GroupId */
   const accessGroupId = ref<number | null>(Number(localStorage.getItem('accessGroupId')) || null)
 
@@ -19,6 +22,12 @@ export const useAuthStore = defineStore('auth', () => {
   function setToken(token: string) {
     accessToken.value = token
     localStorage.setItem('accessToken', token)
+  }
+
+  /** 設定UserId */
+  function setUserId(userId: number) {
+    accessUserId.value = userId
+    localStorage.setItem('accessUserId', String(userId))
   }
 
   /** 設定GroupId */
@@ -36,20 +45,24 @@ export const useAuthStore = defineStore('auth', () => {
   /** 清除登入狀態 */
   function clearSession() {
     accessToken.value = null
+    accessUserId.value = null
     accessGroupId.value = null
     accessRole.value = null
 
     localStorage.removeItem('accessToken')
+    localStorage.removeItem('accessUserId')
     localStorage.removeItem('accessGroupId')
     localStorage.removeItem('accessRole')
   }
 
   return {
     accessToken,
+    accessUserId,
     accessGroupId,
     accessRole,
     isLoggedIn,
     setToken,
+    setUserId,
     setGroupId,
     setRole,
     clearSession,

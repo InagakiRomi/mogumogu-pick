@@ -6,6 +6,7 @@ import com.romi.mogumogu.entity.UserEntity;
 import com.romi.mogumogu.enums.UserRole;
 
 public record GroupMemberResponse(
+        Integer userId,
         Integer displayOrderId,
         UserRole role,
         String username,
@@ -13,6 +14,7 @@ public record GroupMemberResponse(
         LocalDateTime createdAt) {
     public static GroupMemberResponse from(UserEntity user) {
         return new GroupMemberResponse(
+                user.getUserId(),
                 user.getDisplayOrderId(),
                 user.getRole(),
                 user.getUsername(),
