@@ -38,7 +38,7 @@ public class UserEntity {
     private Integer displayOrderId;
 
     @Enumerated(EnumType.ORDINAL)
-    @Column(comment = "使用者角色（0=群組管理員、1=一般使用者）", nullable = false)
+    @Column(comment = "使用者角色（0=系統管理員、1=群組管理員、2=一般使用者）", nullable = false)
     private UserRole role;
 
     @Column(comment = "使用者名稱", nullable = false)
