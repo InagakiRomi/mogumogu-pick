@@ -73,6 +73,16 @@ public class GroupService {
 
     /** 新增群組 */
     public GroupResponse createGroup(String groupName) {
+        // 驗證群組名稱
+        if (groupName == null || groupName.isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "請輸入群組名稱");
+        }
+
+        if (groupName.trim().length() > MAX_GROUP_NAME_LENGTH) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "群組名稱最多 " + MAX_GROUP_NAME_LENGTH + " 個字");
+        }
+
         // 建立新群組
         GroupEntity groupEntity = new GroupEntity();
         groupEntity.setGroupName(groupName);
@@ -84,6 +94,31 @@ public class GroupService {
         restaurantCategoryService.addDefaultCategory(savedGroup.getGroupId());
 
         return GroupResponse.from(savedGroup);
+    }
+
+    /** 使用者自行建立群組 */
+    @Transactional
+    public GroupResponse createMyGroup(String groupName) {
+        // 取得目前登入使用者
+        UserEntity currentUser = userHelper.getCurrentUser();
+
+        // 確認使用者尚未加入群組
+        if (currentUser.getGroupId() != null) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "使用者已經擁有群組");
+        }
+
+        // 建立群組及預設餐廳分類
+        GroupResponse group = createGroup(groupName.trim());
+
+        // 將使用者加入群組並設為群組管理員
+        currentUser.setGroupId(group.groupId());
+        currentUser.setDisplayOrderId(1);
+        currentUser.setRole(UserRole.GROUP_ADMIN);
+
+        // 儲存使用者資料
+        userRepository.save(currentUser);
+
+        return group;
     }
 
     /** 新增群組成員（管理員） */

@@ -91,6 +91,7 @@ const emit = defineEmits<{
   --p-datatable-body-cell-border-color: var(--deep-beige-hover-color);
 }
 
+/* 表格容器 */
 .app-table-list :deep(.p-datatable-table-container) {
   overflow-x: auto;
 }
@@ -99,10 +100,18 @@ const emit = defineEmits<{
   width: 100%;
 }
 
+/* 表頭與欄位內容水平、垂直置中 */
 .app-table-list :deep(.p-datatable-thead > tr > th),
 .app-table-list :deep(.p-datatable-tbody > tr > td) {
   padding: 1rem;
   vertical-align: middle;
+  text-align: center;
+}
+
+/* 表頭文字與排序圖示置中 */
+.app-table-list :deep(.p-datatable-column-header-content) {
+  justify-content: center;
+  align-items: center;
 }
 
 /* 表頭與資料列 */
@@ -123,10 +132,12 @@ const emit = defineEmits<{
 .app-table-actions {
   display: flex;
   align-items: center;
+  justify-content: center;
   flex-wrap: wrap;
   gap: 0.5rem;
 }
 
+/* 手機版樣式 */
 @media (max-width: 600px) {
   .app-table-list :deep(.p-datatable-thead > tr > th),
   .app-table-list :deep(.p-datatable-tbody > tr > td) {

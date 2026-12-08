@@ -58,6 +58,14 @@ public class GroupController {
         return groupService.createGroup(groupName);
     }
 
+    @PreAuthorize("hasRole('USER')")
+    @PostMapping(value = "/me", consumes = "text/plain")
+    @Operation(summary = "使用者自行建立群組")
+    @ResponseStatus(HttpStatus.CREATED)
+    public GroupResponse createMyGroup(@RequestBody String groupName) {
+        return groupService.createMyGroup(groupName);
+    }
+
     @PreAuthorize("hasAnyRole('SYSTEM_ADMIN', 'GROUP_ADMIN')")
     @PostMapping("/{groupId}/members")
     @Operation(summary = "新增群組成員（管理員）")

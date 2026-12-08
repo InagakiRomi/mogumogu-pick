@@ -4,17 +4,13 @@ import Menubar from 'primevue/menubar'
 import type { MenuItem } from 'primevue/menuitem'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/authStore'
+import { useAuth } from '@/composables/useAuth'
 import 'primeflex/primeflex.css'
 import 'primeicons/primeicons.css'
 
 const router = useRouter()
 const authStore = useAuthStore()
-
-/** 登出 */
-function logout() {
-  authStore.clearSession()
-  router.replace({ name: 'login' })
-}
+const { logout } = useAuth()
 
 // 手機版選單
 const mobileItems: MenuItem[] = [

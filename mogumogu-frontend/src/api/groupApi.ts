@@ -25,6 +25,17 @@ export const groupApi = {
     return response.data
   },
 
+  /** 使用者自行建立群組 */
+  async createMyGroup(groupName: string) {
+    const response = await api.post<GroupResponse>('/groups/me', groupName, {
+      headers: {
+        'Content-Type': 'text/plain',
+      },
+    })
+
+    return response.data
+  },
+
   /** 新增群組成員（管理員） */
   async addGroupMember(groupId: number, email: string) {
     const response = await api.post<GroupMemberResponse>(`/groups/${groupId}/members`, null, {
