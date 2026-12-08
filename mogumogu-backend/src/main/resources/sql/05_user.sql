@@ -4,4 +4,16 @@ INSERT INTO `user`(user_id,group_id,display_order_id,role,username,email,passwor
 (3,2,1,1,'John','john@test.com','$2a$10$FUJ8U5tUUcso8KXDFqcNSufkPq/XeHah8N9mUmyJMLKiODmQOZbaS','2026-11-26 21:36:34','2026-11-26 21:36:34'),
 (4,2,2,2,'Peter','peter@test.com','$2a$10$FUJ8U5tUUcso8KXDFqcNSufkPq/XeHah8N9mUmyJMLKiODmQOZbaS','2026-11-26 21:36:34','2026-11-26 21:36:34'),
 (5,2,3,2,'Amy','amy@test.com','$2a$10$FUJ8U5tUUcso8KXDFqcNSufkPq/XeHah8N9mUmyJMLKiODmQOZbaS','2026-11-26 21:36:34','2026-11-26 21:36:34'),
-(6,2,4,2,'Jenny','jenny@test.com','$2a$10$FUJ8U5tUUcso8KXDFqcNSufkPq/XeHah8N9mUmyJMLKiODmQOZbaS','2026-11-26 21:36:34','2026-11-26 21:36:34');
+(6,2,4,2,'Jenny','jenny@test.com','$2a$10$FUJ8U5tUUcso8KXDFqcNSufkPq/XeHah8N9mUmyJMLKiODmQOZbaS','2026-11-26 21:36:34','2026-11-26 21:36:34'),
+(7,2,5,2,'Kevin','kevin@test.com','$2a$10$FUJ8U5tUUcso8KXDFqcNSufkPq/XeHah8N9mUmyJMLKiODmQOZbaS','2026-12-07 16:10:53','2026-12-07 16:10:53'),
+(8,2,6,2,'Alice','alice@test.com','$2a$10$FUJ8U5tUUcso8KXDFqcNSufkPq/XeHah8N9mUmyJMLKiODmQOZbaS','2026-12-07 16:10:53','2026-12-07 16:10:53'),
+(9,2,7,2,'David','david@test.com','$2a$10$FUJ8U5tUUcso8KXDFqcNSufkPq/XeHah8N9mUmyJMLKiODmQOZbaS','2026-12-07 16:10:53','2026-12-07 16:10:53'),
+(10,2,8,2,'Emma','emma@test.com','$2a$10$FUJ8U5tUUcso8KXDFqcNSufkPq/XeHah8N9mUmyJMLKiODmQOZbaS','2026-12-07 16:10:53','2026-12-07 16:10:53'),
+(11,2,9,2,'Jason','jason@test.com','$2a$10$FUJ8U5tUUcso8KXDFqcNSufkPq/XeHah8N9mUmyJMLKiODmQOZbaS','2026-12-07 16:10:53','2026-12-07 16:10:53'),
+(12,2,10,2,'Lisa','lisa@test.com','$2a$10$FUJ8U5tUUcso8KXDFqcNSufkPq/XeHah8N9mUmyJMLKiODmQOZbaS','2026-12-07 16:10:53','2026-12-07 16:10:53'),
+(13,2,11,2,'Eric','eric@test.com','$2a$10$FUJ8U5tUUcso8KXDFqcNSufkPq/XeHah8N9mUmyJMLKiODmQOZbaS','2026-12-07 16:10:53','2026-12-07 16:10:53'),
+(14,2,12,2,'Sophia','sophia@test.com','$2a$10$FUJ8U5tUUcso8KXDFqcNSufkPq/XeHah8N9mUmyJMLKiODmQOZbaS','2026-12-07 16:10:53','2026-12-07 16:10:53'),
+(15,2,13,2,'Ryan','ryan@test.com','$2a$10$FUJ8U5tUUcso8KXDFqcNSufkPq/XeHah8N9mUmyJMLKiODmQOZbaS','2026-12-07 16:10:53','2026-12-07 16:10:53'),
+(16,NULL,0,2,'Olivia','olivia@test.com','$2a$10$FUJ8U5tUUcso8KXDFqcNSufkPq/XeHah8N9mUmyJMLKiODmQOZbaS','2026-12-07 16:10:53','2026-12-07 16:10:53'),
+(17,NULL,0,2,'Daniel','daniel@test.com','$2a$10$FUJ8U5tUUcso8KXDFqcNSufkPq/XeHah8N9mUmyJMLKiODmQOZbaS','2026-12-07 16:10:53','2026-12-07 16:10:53'),
+(18,NULL,0,2,'Chloe','chloe@test.com','$2a$10$FUJ8U5tUUcso8KXDFqcNSufkPq/XeHah8N9mUmyJMLKiODmQOZbaS','2026-12-07 16:10:53','2026-12-07 16:10:53');
