@@ -9,10 +9,12 @@ import type { MenuItem } from 'primevue/menuitem'
 import AppTableList from '@/components/common/AppTableList.vue'
 import AppFormDialog from '@/components/common/AppFormDialog.vue'
 import AppInput from '@/components/common/AppInput.vue'
+import AppSelect from '@/components/common/AppSelect.vue'
 import AppList from '@/components/common/AppList.vue'
 import AppIconMenu from '@/components/common/AppIconMenu.vue'
 import MessageDialog from '@/components/common/MessageDialog.vue'
 import { useErrorDialog, isGlobalError } from '@/composables/useErrorDialog'
+import { useAuth } from '@/composables/useAuth'
 import { groupApi } from '@/api/groupApi'
 import { useAuthStore } from '@/stores/authStore'
 import { formatDateTime } from '@/utils/dateUtils'
@@ -24,6 +26,7 @@ import type { GroupResponse, GroupMemberResponse } from '@/types/groupType'
 // 變數與狀態
 const authStore = useAuthStore()
 const router = useRouter()
+const { logout } = useAuth()
 
 // 錯誤視窗
 const { errorVisible, errorMessage, showError } = useErrorDialog()
@@ -138,6 +141,300 @@ async function handleRenameGroup() {
   }
 }
 
+// 新增群組成員表單
+const addMemberVisible = ref(false)
+const addMemberLoading = ref(false)
+const memberEmail = ref('')
+const addMemberError = ref('')
+const addMemberSuccessVisible = ref(false)
+
+/** 開啟新增群組成員視窗 */
+function openAddMemberDialog() {
+  if (!isGroupAdmin.value || !group.value || groupLoading.value || addMemberLoading.value) return
+
+  memberEmail.value = ''
+  addMemberError.value = ''
+  addMemberVisible.value = true
+}
+
+/** 依電子郵件新增群組成員 */
+async function handleAddGroupMember() {
+  if (!isGroupAdmin.value || !addMemberVisible.value || addMemberLoading.value) return
+
+  const groupId = authStore.accessGroupId
+  const email = memberEmail.value.trim()
+  addMemberError.value = ''
+
+  if (!email) {
+    addMemberError.value = '請輸入電子郵件'
+    return
+  }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    addMemberError.value = '請輸入正確的電子郵件格式'
+    return
+  }
+  if (groupId == null || !group.value) {
+    addMemberError.value = '無法取得群組資料'
+    return
+  }
+
+  const currentRoute = router.currentRoute.value
+  addMemberLoading.value = true
+
+  try {
+    await groupApi.addGroupMember(groupId, email)
+    if (router.currentRoute.value !== currentRoute || authStore.accessGroupId !== groupId) return
+
+    addMemberVisible.value = false
+    addMemberSuccessVisible.value = true
+
+    // 更新群組會員清單與人數
+    await loadGroupMembers()
+  } catch (error) {
+    if (router.currentRoute.value !== currentRoute || authStore.accessGroupId !== groupId) return
+    if (isGlobalError(error)) return
+
+    if (isAxiosError(error)) {
+      switch (error.response?.status) {
+        case 400:
+          addMemberError.value = '電子郵件格式不正確'
+          return
+        case 403:
+          addMemberError.value = '沒有權限新增群組成員'
+          return
+        case 404:
+          addMemberError.value = '找不到使用者，請確認對方已註冊'
+          return
+        case 409:
+          addMemberError.value = '此使用者已有群組'
+          return
+      }
+    }
+
+    addMemberError.value = '新增群組成員失敗，請稍後再試'
+  } finally {
+    addMemberLoading.value = false
+  }
+}
+
+// 群組成員選擇表單
+type MemberAction = 'remove' | 'transfer'
+const memberAction = ref<MemberAction>('remove')
+const memberSelectVisible = ref(false)
+const memberSelectLoading = ref(false)
+const memberListLoading = ref(false)
+const selectedMemberUserId = ref<number | ''>('')
+const memberSelectError = ref('')
+const removeMemberSuccessVisible = ref(false)
+const transferAdminSuccessVisible = ref(false)
+const selectableMembers = ref<GroupMemberResponse[]>([])
+
+const isTransferAdmin = computed(() => memberAction.value === 'transfer')
+const memberSelectTitle = computed(() =>
+  isTransferAdmin.value ? '移轉群組管理權' : '移除群組成員',
+)
+
+/** 群組成員選項（排除管理員） */
+const memberOptions = computed(() =>
+  selectableMembers.value
+    .filter((member) => member.role === 'USER')
+    .map((member) => ({
+      label: `${member.username} (${member.email})`,
+      value: member.userId,
+    })),
+)
+
+/** 開啟群組成員選擇視窗 */
+async function openMemberSelectDialog(action: MemberAction) {
+  if (
+    !isGroupAdmin.value || !group.value || groupLoading.value ||
+    memberSelectLoading.value || memberListLoading.value || transferAdminSuccessVisible.value
+  ) return
+
+  const groupId = authStore.accessGroupId
+  if (groupId == null) return
+
+  memberAction.value = action
+  selectedMemberUserId.value = ''
+  memberSelectError.value = ''
+  selectableMembers.value = []
+  memberSelectVisible.value = true
+  memberListLoading.value = true
+
+  const currentRoute = router.currentRoute.value
+
+  try {
+    // 取得所有分頁的群組成員
+    const allMembers: GroupMemberResponse[] = []
+    let currentPage = 0
+
+    while (true) {
+      const response = await groupApi.getGroupMembers(groupId, currentPage, 20)
+
+      if (
+        router.currentRoute.value !== currentRoute ||
+        authStore.accessGroupId !== groupId ||
+        !memberSelectVisible.value
+      ) return
+
+      allMembers.push(...response.data)
+      if (allMembers.length >= response.total || response.data.length === 0) break
+      currentPage++
+    }
+
+    selectableMembers.value = allMembers
+  } catch (error) {
+    if (router.currentRoute.value !== currentRoute || authStore.accessGroupId !== groupId) return
+    if (isGlobalError(error)) return
+
+    memberSelectError.value = '取得群組成員清單失敗，請稍後再試'
+  } finally {
+    memberListLoading.value = false
+  }
+}
+
+/** 移除群組成員或移轉群組管理權 */
+async function handleMemberSelectSubmit() {
+  if (
+    !isGroupAdmin.value || !memberSelectVisible.value ||
+    memberSelectLoading.value || memberListLoading.value
+  ) return
+
+  const groupId = authStore.accessGroupId
+  const currentUserId = authStore.accessUserId
+  const userId = selectedMemberUserId.value
+  const action = memberAction.value
+  const actionName = action === 'transfer' ? '移轉群組管理權' : '移除群組成員'
+  memberSelectError.value = ''
+
+  if (typeof userId !== 'number') {
+    memberSelectError.value = '請選擇群組成員'
+    return
+  }
+  if (groupId == null || currentUserId == null || !group.value) {
+    memberSelectError.value = '無法取得使用者或群組資料'
+    return
+  }
+  if (!memberOptions.value.some((member) => member.value === userId)) {
+    memberSelectError.value = '請選擇有效的群組成員'
+    return
+  }
+
+  const currentRoute = router.currentRoute.value
+  memberSelectLoading.value = true
+
+  try {
+    if (action === 'transfer') {
+      await groupApi.transferGroupAdmin(currentUserId, userId)
+    } else {
+      await groupApi.leaveGroup(userId)
+    }
+
+    if (router.currentRoute.value !== currentRoute || authStore.accessGroupId !== groupId || authStore.accessUserId !== currentUserId) return
+
+    memberSelectVisible.value = false
+
+    if (action === 'transfer') {
+      // 原管理員降為一般使用者，重新登入取得新的 Token
+      authStore.setRole('USER')
+      transferAdminSuccessVisible.value = true
+    } else {
+      removeMemberSuccessVisible.value = true
+    }
+
+    // 更新群組會員清單與人數，回到第一頁
+    await loadGroupMembers(0)
+  } catch (error) {
+    if (router.currentRoute.value !== currentRoute || authStore.accessGroupId !== groupId || authStore.accessUserId !== currentUserId) return
+    if (isGlobalError(error)) return
+
+    if (isAxiosError(error)) {
+      switch (error.response?.status) {
+        case 400:
+          memberSelectError.value = '請選擇有效的群組成員'
+          return
+        case 403:
+          memberSelectError.value = `沒有權限${actionName}`
+          return
+        case 404:
+          memberSelectError.value = '找不到使用者'
+          return
+        case 409:
+          memberSelectError.value = '此使用者已退出群組或不再是一般群組成員'
+          return
+      }
+    }
+
+    memberSelectError.value = `${actionName}失敗，請稍後再試`
+  } finally {
+    memberSelectLoading.value = false
+  }
+}
+
+// 退出群組
+const leaveVisible = ref(false)
+const leaveLoading = ref(false)
+const leaveError = ref('')
+const leaveSuccessVisible = ref(false)
+
+/** 開啟退出群組確認視窗 */
+function openLeaveDialog() {
+  if (groupLoading.value || !group.value || leaveLoading.value || leaveSuccessVisible.value || transferAdminSuccessVisible.value) return
+
+  leaveError.value = ''
+  leaveVisible.value = true
+}
+
+/** 確定退出群組 */
+async function handleLeaveGroup() {
+  if (!leaveVisible.value || leaveLoading.value || leaveSuccessVisible.value) return
+
+  const userId = authStore.accessUserId
+  const groupId = authStore.accessGroupId
+  leaveError.value = ''
+
+  if (userId == null || groupId == null) {
+    leaveError.value = '無法取得使用者或群組資料'
+    return
+  }
+
+  const currentRoute = router.currentRoute.value
+  leaveLoading.value = true
+
+  try {
+    // 退出群組 API 使用的是使用者 ID，不是群組 ID
+    await groupApi.leaveGroup(userId)
+
+    if (router.currentRoute.value !== currentRoute || authStore.accessUserId !== userId) return
+
+    leaveVisible.value = false
+    leaveSuccessVisible.value = true
+  } catch (error) {
+    if (router.currentRoute.value !== currentRoute || authStore.accessUserId !== userId) return
+    if (isGlobalError(error)) return
+
+    if (isAxiosError(error)) {
+      switch (error.response?.status) {
+        case 403:
+          leaveError.value = '沒有權限退出群組'
+          return
+        case 404:
+          leaveError.value = '找不到使用者'
+          return
+        case 409:
+          leaveError.value = isGroupAdmin.value
+            ? '群組管理員須先移轉管理權才能退出群組'
+            : '使用者尚未加入群組'
+          return
+      }
+    }
+
+    leaveError.value = '退出群組失敗，請稍後再試'
+  } finally {
+    leaveLoading.value = false
+  }
+}
+
 /** 群組選單選項 */
 const groupMenuItems = computed<MenuItem[]>(() => [
   ...(isGroupAdmin.value
@@ -149,12 +446,36 @@ const groupMenuItems = computed<MenuItem[]>(() => [
           command: openRenameDialog,
         },
         { separator: true },
-        { label: '新增群組成員', icon: 'pi pi-user-plus' },
-        { label: '移除群組成員', icon: 'pi pi-user-minus' },
-        { label: '移轉群組管理權', icon: 'pi pi-shield' },
+        {
+          label: '新增群組成員',
+          icon: 'pi pi-user-plus',
+          disabled: groupLoading.value || !group.value || addMemberLoading.value,
+          command: openAddMemberDialog,
+        },
+        {
+          label: '移除群組成員',
+          icon: 'pi pi-user-minus',
+          disabled:
+            groupLoading.value || !group.value ||
+            memberSelectLoading.value || memberListLoading.value,
+          command: () => openMemberSelectDialog('remove'),
+        },
+        {
+          label: '移轉群組管理權',
+          icon: 'pi pi-shield',
+          disabled:
+            groupLoading.value || !group.value ||
+            memberSelectLoading.value || memberListLoading.value,
+          command: () => openMemberSelectDialog('transfer'),
+        },
       ]
     : []),
-  { label: '退出群組', icon: 'pi pi-sign-out' },
+  {
+    label: '退出群組',
+    icon: 'pi pi-sign-out',
+    disabled: groupLoading.value || !group.value || leaveLoading.value || leaveSuccessVisible.value || transferAdminSuccessVisible.value,
+    command: openLeaveDialog,
+  },
 ])
 
 /** 群組會員表格欄位 */
@@ -356,6 +677,82 @@ onMounted(async () => {
 
     <MessageDialog v-model:visible="successVisible" type="success" message="群組名稱已修改成功" />
 
+    <!-- 新增群組成員 -->
+    <AppFormDialog
+      v-model:visible="addMemberVisible"
+      title="新增群組成員"
+      submit-label="邀請"
+      :loading="addMemberLoading"
+      :error-message="addMemberError"
+      @submit="handleAddGroupMember"
+    >
+      <AppInput
+        id="member-email"
+        v-model="memberEmail"
+        label="電子郵件"
+        placeholder="請輸入成員的電子郵件"
+        :disabled="addMemberLoading"
+        @update:model-value="addMemberError = ''"
+      />
+    </AppFormDialog>
+
+    <MessageDialog v-model:visible="addMemberSuccessVisible" type="success" message="邀請成功" />
+
+    <!-- 群組成員選擇視窗 -->
+    <AppFormDialog
+      v-model:visible="memberSelectVisible"
+      :title="memberSelectTitle"
+      :submit-label="isTransferAdmin ? '確定移轉' : '確定移除'"
+      :loading="memberSelectLoading || memberListLoading"
+      :error-message="memberSelectError"
+      @submit="handleMemberSelectSubmit"
+    >
+      <div class="member-select-field">
+        <AppSelect
+          id="select-member"
+          v-model="selectedMemberUserId"
+          label="群組成員"
+          :options="memberOptions"
+          placeholder="請選擇群組成員"
+          empty-message="目前沒有可選擇的群組成員"
+          :loading="memberListLoading"
+          :disabled="memberSelectLoading || memberListLoading"
+          @update:model-value="memberSelectError = ''"
+        />
+        <p v-if="isTransferAdmin">移轉後，您將成為一般群組成員。</p>
+      </div>
+    </AppFormDialog>
+
+    <MessageDialog v-model:visible="removeMemberSuccessVisible" type="success" message="移除成功" />
+
+    <!-- 移轉管理權成功後，提醒重新登入 -->
+    <MessageDialog
+      v-model:visible="transferAdminSuccessVisible"
+      type="success"
+      message="移轉成功，請重新登入"
+      @click="logout"
+    />
+
+    <!-- 退出群組確認視窗 -->
+    <AppFormDialog
+      v-model:visible="leaveVisible"
+      title="退出群組"
+      submit-label="確定退出"
+      :loading="leaveLoading"
+      :error-message="leaveError"
+      @submit="handleLeaveGroup"
+    >
+      <p>確定要退出「{{ group?.groupName }}」嗎？</p>
+    </AppFormDialog>
+
+    <!-- 退出群組成功後，提醒重新登入 -->
+    <MessageDialog
+      v-model:visible="leaveSuccessVisible"
+      type="success"
+      message="退出群組成功，請重新登入"
+      @click="logout"
+    />
+
     <!-- 錯誤視窗 -->
     <MessageDialog
       v-model:visible="errorVisible"
@@ -367,6 +764,13 @@ onMounted(async () => {
 </template>
 
 <style scoped>
+/* 群組成員選擇表單 */
+.member-select-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
 /* 群組名稱字數提示 */
 .group-name-count {
   text-align: right;

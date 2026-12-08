@@ -64,6 +64,10 @@ const emit = defineEmits<{
       </div>
     </header>
 
+    <div v-if="$slots.search" class="app-list-search">
+      <slot name="search" />
+    </div>
+
     <!-- 載入中與無資料狀態 -->
     <div v-if="loading" class="app-list-state" role="status">{{ loadingMessage }}</div>
     <div v-else-if="!itemCount" class="app-list-state" role="status">{{ emptyMessage }}</div>
@@ -153,6 +157,10 @@ const emit = defineEmits<{
   color: var(--brown-color);
   font-size: var(--font-size-body);
   font-weight: var(--font-weight-regular);
+}
+
+.app-list-search {
+  margin-bottom: 16px;
 }
 
 /* 載入中與無資料提示 */

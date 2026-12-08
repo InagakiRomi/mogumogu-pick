@@ -232,21 +232,6 @@ onMounted(async () => {
 
 <template>
   <main class="app-list-page">
-    <!-- 餐廳搜尋與篩選 -->
-    <AppSearchBar
-      v-model:keyword="filters.keyword"
-      v-model:categories="filters.categories"
-      v-model:sort="filters.sort"
-      id-prefix="restaurant"
-      title="餐廳篩選"
-      keyword-label="餐廳關鍵字"
-      placeholder="輸入餐廳名稱或關鍵字"
-      :category-options="categories"
-      :sort-options="sortOptions"
-      @search="handleSearch"
-      @reset="resetFilters"
-    />
-
     <!-- 共用清單標題、資料狀態與分頁 -->
     <AppList
       title="餐廳清單"
@@ -259,6 +244,21 @@ onMounted(async () => {
       :menu-items="restaurantMenuItems"
       @page-change="handlePageChange"
     >
+      <template #search>
+        <AppSearchBar
+          v-model:keyword="filters.keyword"
+          v-model:categories="filters.categories"
+          v-model:sort="filters.sort"
+          id-prefix="restaurant"
+          keyword-label="餐廳關鍵字"
+          placeholder="輸入餐廳名稱或關鍵字"
+          :category-options="categories"
+          :sort-options="sortOptions"
+          @search="handleSearch"
+          @reset="resetFilters"
+        />
+      </template>
+
       <AppCardList :items="cards" action-label="詳細內容" />
     </AppList>
 

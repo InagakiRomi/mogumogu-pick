@@ -16,7 +16,6 @@ interface SortOption {
 
 interface Props {
   idPrefix?: string
-  title?: string
   keywordLabel?: string
   placeholder?: string
   sortLabel?: string
@@ -26,7 +25,6 @@ interface Props {
 
 const {
   idPrefix = 'app-search',
-  title,
   keywordLabel = '關鍵字',
   placeholder = '輸入關鍵字',
   sortLabel = '排序方式',
@@ -75,8 +73,6 @@ const selectedCategory = computed<string | null>({
 
 <template>
   <section class="app-search-bar">
-    <h2 v-if="title" class="search-title">{{ title }}</h2>
-
     <!-- 關鍵字搜尋 -->
     <div class="search-row">
       <div class="keyword-field">
@@ -92,7 +88,13 @@ const selectedCategory = computed<string | null>({
         />
       </div>
 
-      <AppButton label="搜尋" class="search-button" @click="emit('search')" />
+      <AppButton type="button" label="搜尋" class="search-button" @click="emit('search')" />
+      <AppButton
+        type="button"
+        label="清除篩選條件"
+        class="search-button"
+        @click="emit('reset')"
+      />
     </div>
 
     <!-- 排序方式 -->
@@ -120,16 +122,6 @@ const selectedCategory = computed<string | null>({
       :pt="{ pcToggleButton: { root: { class: 'category-button' } } }"
     />
 
-    <!-- 底部功能列 -->
-    <div class="filter-footer">
-      <AppButton
-        type="button"
-        label="清除篩選條件"
-        class="reset-button"
-        unstyled
-        @click="emit('reset')"
-      />
-    </div>
   </section>
 </template>
 
@@ -138,21 +130,12 @@ const selectedCategory = computed<string | null>({
 .app-search-bar {
   --search-control-height: 42px;
 
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
   width: 100%;
-  padding: 24px;
-  border: 1px solid var(--deep-beige-hover-color);
-  border-radius: 16px;
-  background-color: var(--light-beige-color);
   color: var(--deep-brown-color);
   font-size: var(--font-size-body);
-}
-
-.search-title {
-  margin: 0 0 20px;
-  padding-bottom: 12px;
-  border-bottom: 1px solid color-mix(in srgb, var(--deep-beige-hover-color) 70%, transparent);
-  font-size: var(--font-size-heading);
-  font-weight: var(--font-weight-bold);
 }
 
 /* 關鍵字搜尋 */
@@ -160,7 +143,6 @@ const selectedCategory = computed<string | null>({
   display: flex;
   gap: 12px;
   align-items: stretch;
-  margin-bottom: 16px;
 }
 
 .keyword-field {
@@ -230,7 +212,6 @@ const selectedCategory = computed<string | null>({
 .filter-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  margin-bottom: 20px;
 }
 
 .filter-row > * {
@@ -252,7 +233,6 @@ const selectedCategory = computed<string | null>({
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin-bottom: 20px;
 }
 
 .category-list :deep(.category-button) {
@@ -280,42 +260,18 @@ const selectedCategory = computed<string | null>({
   background-color: var(--deep-pink-hover-color);
 }
 
-/* 底部功能列 */
-.filter-footer {
-  display: flex;
-  justify-content: flex-end;
-  align-items: center;
-  padding-top: 16px;
-  border-top: 1px solid var(--deep-beige-hover-color);
-}
-
-/* 僅覆蓋搜尋列內AppButton的樣式，其他頁面不受影響 */
-.filter-footer :deep(.primary-button.reset-button) {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 0;
-  border: none;
-  background: transparent;
-  font-size: var(--font-size-body);
-  color: var(--deep-pink-color);
-  cursor: pointer;
-}
-
-.filter-footer :deep(.primary-button.reset-button:not(:disabled):hover),
-.filter-footer :deep(.primary-button.reset-button:not(:disabled):active) {
-  background: transparent;
-  border-color: transparent;
-}
-
-.filter-footer :deep(.primary-button.reset-button:hover) {
-  text-decoration: underline;
-}
-
 /* 手機版 */
 @media (max-width: 600px) {
-  .app-search-bar {
-    padding: 16px;
+  .search-row {
+    flex-wrap: wrap;
+  }
+
+  .keyword-field {
+    flex-basis: 100%;
+  }
+
+  .search-button {
+    flex: 1;
   }
 
   .category-list :deep(.category-button) {

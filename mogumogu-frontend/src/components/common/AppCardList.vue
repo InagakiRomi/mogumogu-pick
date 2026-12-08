@@ -73,11 +73,7 @@ const emit = defineEmits<{
 
           <!-- 卡片詳細資料與描述，可自訂內容 -->
           <slot name="item-content" :item="item">
-            <div
-              v-for="(detail, index) in item.details || []"
-              :key="index"
-              class="app-card-detail"
-            >
+            <div v-for="(detail, index) in item.details || []" :key="index" class="app-card-detail">
               <Icon
                 v-if="detail.icon"
                 :icon="detail.icon"
@@ -303,5 +299,4 @@ const emit = defineEmits<{
     justify-content: flex-end;
   }
 }
-
 </style>
