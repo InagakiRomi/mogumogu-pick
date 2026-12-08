@@ -5,6 +5,8 @@ import com.romi.mogumogu.dto.restaurant.RestaurantCreateRequest;
 import com.romi.mogumogu.dto.restaurant.RestaurantMapResponse;
 import com.romi.mogumogu.dto.restaurant.RestaurantResponse;
 import com.romi.mogumogu.dto.restaurant.RestaurantUpdateRequest;
+import com.romi.mogumogu.enums.County;
+import com.romi.mogumogu.service.RestaurantCrawlerService;
 import com.romi.mogumogu.service.RestaurantMapService;
 import com.romi.mogumogu.service.RestaurantService;
 
@@ -42,6 +44,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class RestaurantController {
     private final RestaurantService restaurantService;
     private final RestaurantMapService restaurantMapService;
+    private final RestaurantCrawlerService restaurantCrawlerService;
 
     @PreAuthorize("hasRole('SYSTEM_ADMIN')")
     @GetMapping("")
@@ -91,7 +94,6 @@ public class RestaurantController {
         restaurantService.deleteRestaurant(restaurantId);
     }
 
-    /** 搜尋附近餐廳 */
     @GetMapping("/map")
     @Operation(summary = "搜尋附近餐廳")
     public RestaurantMapResponse getMapRestaurants(
@@ -99,5 +101,12 @@ public class RestaurantController {
             @RequestParam(defaultValue = "121.517") @DecimalMin("-180") @DecimalMax("180") BigDecimal lon,
             @RequestParam(defaultValue = "50") @Min(1) @Max(3000) int radius) {
         return restaurantMapService.getMapRestaurants(lat.doubleValue(), lon.doubleValue(), radius);
+    }
+
+    @GetMapping("/map-county")
+    @Operation(summary = "依據縣市搜尋餐廳")
+    public RestaurantMapResponse getMapRestaurantsByCounty(
+            @RequestParam(defaultValue = "NEW_TAIPEI") County county) {
+        return restaurantCrawlerService.getMapRestaurantsByCounty(county);
     }
 }

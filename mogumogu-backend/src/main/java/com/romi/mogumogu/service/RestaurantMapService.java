@@ -16,6 +16,9 @@ import org.springframework.web.server.ResponseStatusException;
 import com.romi.mogumogu.dto.restaurant.OverpassResponse;
 import com.romi.mogumogu.dto.restaurant.RestaurantMapResponse;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Service
 public class RestaurantMapService {
     private final RestClient restClient;
@@ -35,6 +38,9 @@ public class RestaurantMapService {
 
     /** 取得附近餐廳資料 */
     public RestaurantMapResponse getMapRestaurants(double lat, double lon, int radius) {
+        // 記錄開始時間
+        long startTime = System.currentTimeMillis();
+
         // 呼叫外部 API 取得附近餐廳資料
         OverpassResponse response = searchNearbyRestaurants(lat, lon, radius);
 
@@ -48,6 +54,11 @@ public class RestaurantMapService {
 
                 // 轉換成 List
                 .toList();
+
+        // 記錄撈取結果與執行時間
+        log.info("撈取完成，有效資料：{}筆，耗時：{}秒",
+                restaurants.size(),
+                (System.currentTimeMillis() - startTime) / 1000.0);
 
         // 包裝成地圖餐廳 Response DTO
         return RestaurantMapResponse.from(restaurants, lat, lon);
