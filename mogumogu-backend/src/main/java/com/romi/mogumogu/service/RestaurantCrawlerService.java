@@ -1,6 +1,7 @@
 package com.romi.mogumogu.service;
 
 import java.io.IOException;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -12,6 +13,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
+import com.github.benmanes.caffeine.cache.Cache;
+import com.github.benmanes.caffeine.cache.Caffeine;
 import com.romi.mogumogu.dto.restaurant.RestaurantMapResponse;
 import com.romi.mogumogu.enums.County;
 
@@ -22,8 +25,19 @@ import lombok.extern.slf4j.Slf4j;
 public class RestaurantCrawlerService {
     private static final String UrlNoCounty = "https://media.taiwan.net.tw/zh-tw/portal/travel?Tab=Restaurant&County=%s&sort=id&dir=descending";
 
+    /** 縣市餐廳資料快取 */
+    private final Cache<County, RestaurantMapResponse> restaurantCache = Caffeine.newBuilder()
+            .expireAfterWrite(Duration.ofHours(24))
+            .maximumSize(100)
+            .build();
+
     /** 依據縣市搜尋餐廳 */
     public RestaurantMapResponse getMapRestaurantsByCounty(County county) {
+        return restaurantCache.get(county, this::crawlRestaurants);
+    }
+
+    /** 爬取指定縣市的餐廳資料 */
+    private RestaurantMapResponse crawlRestaurants(County county) {
         // 記錄開始時間
         long startTime = System.currentTimeMillis();
 
@@ -163,8 +177,8 @@ public class RestaurantCrawlerService {
         String address = element.attr("data-address");
 
         // 取得餐廳經緯度
-        Double latitude = parseDouble(element.attr("data-py"));
-        Double longitude = parseDouble(element.attr("data-px"));
+        Double latitude = Math.round(parseDouble(element.attr("data-py")) * 1000000.0) / 1000000.0;
+        Double longitude = Math.round(parseDouble(element.attr("data-px")) * 1000000.0) / 1000000.0;
 
         // 建立餐廳 Response DTO
         return new RestaurantMapResponse.Restaurant(

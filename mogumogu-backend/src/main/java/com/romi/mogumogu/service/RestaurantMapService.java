@@ -1,5 +1,6 @@
 package com.romi.mogumogu.service;
 
+import java.time.Duration;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -13,15 +14,35 @@ import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.server.ResponseStatusException;
 
+import com.github.benmanes.caffeine.cache.Cache;
+import com.github.benmanes.caffeine.cache.Caffeine;
 import com.romi.mogumogu.dto.restaurant.OverpassResponse;
 import com.romi.mogumogu.dto.restaurant.RestaurantMapResponse;
 
 import lombok.extern.slf4j.Slf4j;
+import net.sf.geographiclib.Geodesic;
 
 @Slf4j
 @Service
 public class RestaurantMapService {
     private final RestClient restClient;
+
+    // 座標保留小數點後三位，讓附近的位置共用快取
+    private static final double COORDINATE_SCALE = 1000.0;
+
+    // 搜尋緩衝距離（公尺），避免座標四捨五入後遺漏邊界資料
+    private static final int SEARCH_BUFFER = 100;
+
+    /** 附近餐廳資料快取 */
+    private final Cache<CacheKey, List<RestaurantMapResponse.Restaurant>> restaurantCache = Caffeine
+            .newBuilder()
+            .expireAfterWrite(Duration.ofHours(24))
+            .maximumSize(100)
+            .build();
+
+    /** 附近餐廳快取Key */
+    private record CacheKey(double lat, double lon, int radius) {
+    }
 
     /** 初始化 RestClient */
     public RestaurantMapService(RestClient.Builder builder) {
@@ -38,13 +59,42 @@ public class RestaurantMapService {
 
     /** 取得附近餐廳資料 */
     public RestaurantMapResponse getMapRestaurants(double lat, double lon, int radius) {
+        // 檢查搜尋參數
+        if (!(lat >= -90 && lat <= 90 && lon >= -180 && lon <= 180)
+                || radius <= 0 || radius > Integer.MAX_VALUE - SEARCH_BUFFER) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "無效的搜尋座標或半徑");
+        }
+
+        // 建立快取Key
+        CacheKey key = new CacheKey(
+                Math.round(lat * COORDINATE_SCALE) / COORDINATE_SCALE,
+                Math.round(lon * COORDINATE_SCALE) / COORDINATE_SCALE,
+                radius);
+
+        // 取得快取資料，若不存在則呼叫外部API
+        List<RestaurantMapResponse.Restaurant> restaurants = restaurantCache.get(key, this::loadRestaurants);
+
+        // 依照原始座標篩選實際搜尋範圍內的餐廳
+        List<RestaurantMapResponse.Restaurant> filteredRestaurants = restaurants.stream()
+                .filter(restaurant -> Geodesic.WGS84.Inverse(
+                        lat, lon,
+                        restaurant.latitude(), restaurant.longitude()).s12 <= radius)
+                .toList();
+
+        // 使用原始經緯度包裝地圖餐廳Response DTO
+        return RestaurantMapResponse.from(filteredRestaurants, lat, lon);
+    }
+
+    /** 讀取外部餐廳資料並建立快取 */
+    private List<RestaurantMapResponse.Restaurant> loadRestaurants(CacheKey key) {
         // 記錄開始時間
         long startTime = System.currentTimeMillis();
 
-        // 呼叫外部 API 取得附近餐廳資料
-        OverpassResponse response = searchNearbyRestaurants(lat, lon, radius);
+        // 使用快取座標查詢，並增加搜尋緩衝範圍
+        OverpassResponse response = searchNearbyRestaurants(
+                key.lat(), key.lon(), key.radius() + SEARCH_BUFFER);
 
-        // 將外部 API 資料轉換成餐廳清單
+        // 將外部API資料轉換成餐廳清單
         List<RestaurantMapResponse.Restaurant> restaurants = response.elements().stream()
                 .map(this::toRestaurant)
 
@@ -52,7 +102,7 @@ public class RestaurantMapService {
                 .filter(restaurant -> restaurant.latitude() != null
                         && restaurant.longitude() != null)
 
-                // 轉換成 List
+                // 轉換成List
                 .toList();
 
         // 記錄撈取結果與執行時間
@@ -60,8 +110,7 @@ public class RestaurantMapService {
                 restaurants.size(),
                 (System.currentTimeMillis() - startTime) / 1000.0);
 
-        // 包裝成地圖餐廳 Response DTO
-        return RestaurantMapResponse.from(restaurants, lat, lon);
+        return restaurants;
     }
 
     /** 搜尋附近餐廳 */
