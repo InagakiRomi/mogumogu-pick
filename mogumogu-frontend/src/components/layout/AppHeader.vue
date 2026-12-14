@@ -6,33 +6,46 @@ import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/authStore'
 import { useAuth } from '@/composables/useAuth'
 import 'primeflex/primeflex.css'
-import 'primeicons/primeicons.css'
 
 const router = useRouter()
 const authStore = useAuthStore()
 const { logout } = useAuth()
 
+// 共用 Iconify 圖示
+const icons = {
+  random: 'mdi:dice-multiple',
+  map: 'mdi:map-marker',
+  list: 'fa7-solid:bowl-food',
+  group: 'mdi:account-group',
+  logout: 'mdi:logout',
+}
+
 // 手機版選單
 const mobileItems: MenuItem[] = [
   {
     label: '抽選餐廳',
-    icon: 'pi pi-compass',
+    icon: icons.random,
     command: () => router.push({ name: 'restaurant-random' }),
   },
   {
+    label: '餐廳地圖',
+    icon: icons.map,
+    command: () => router.push({ name: 'map' }),
+  },
+  {
     label: '餐廳清單',
-    icon: 'pi pi-list',
+    icon: icons.list,
     command: () => router.push({ name: 'restaurant-list' }),
   },
   {
     label: '我的群組',
-    icon: 'pi pi-users',
+    icon: icons.group,
     command: () => router.push({ name: 'group' }),
   },
   { separator: true },
   {
     label: '登出',
-    icon: 'pi pi-sign-out',
+    icon: icons.logout,
     command: logout,
   },
 ]
@@ -55,7 +68,14 @@ const mobileItems: MenuItem[] = [
       :model="mobileItems"
       breakpoint="992px"
       class="header-menu lg:hidden align-self-center"
-    />
+    >
+      <template #item="{ item, props }">
+        <a v-ripple v-bind="props.action" class="flex align-items-center">
+          <Icon v-if="item.icon" :icon="item.icon" class="header-icon mr-2" />
+          <span>{{ item.label }}</span>
+        </a>
+      </template>
+    </Menubar>
 
     <!-- 已登入且已加入群組才顯示功能入口及登出按鈕 -->
     <div
@@ -69,8 +89,19 @@ const mobileItems: MenuItem[] = [
             v-ripple
             class="flex px-6 p-3 h-full lg:px-3 lg:py-2 align-items-center header-link border-left-2 lg:border-bottom-2 lg:border-left-none border-transparent font-medium cursor-pointer transition-colors transition-duration-150 p-ripple"
           >
-            <Icon icon="lucide:dices" class="mr-2" width="20" />
+            <Icon :icon="icons.random" class="header-icon mr-2" />
             <span>抽選餐廳</span>
+          </RouterLink>
+        </li>
+
+        <li>
+          <RouterLink
+            :to="{ name: 'map' }"
+            v-ripple
+            class="flex px-6 p-3 h-full lg:px-3 lg:py-2 align-items-center header-link border-left-2 lg:border-bottom-2 lg:border-left-none border-transparent font-medium cursor-pointer transition-colors transition-duration-150 p-ripple"
+          >
+            <Icon :icon="icons.map" class="header-icon mr-2" />
+            <span>餐廳地圖</span>
           </RouterLink>
         </li>
 
@@ -80,7 +111,7 @@ const mobileItems: MenuItem[] = [
             v-ripple
             class="flex px-6 p-3 h-full lg:px-3 lg:py-2 align-items-center header-link border-left-2 lg:border-bottom-2 lg:border-left-none border-transparent font-medium cursor-pointer transition-colors transition-duration-150 p-ripple"
           >
-            <Icon icon="lucide:utensils" class="mr-2" width="20" />
+            <Icon :icon="icons.list" class="header-icon mr-2" />
             <span>餐廳清單</span>
           </RouterLink>
         </li>
@@ -91,7 +122,7 @@ const mobileItems: MenuItem[] = [
             v-ripple
             class="flex px-6 p-3 h-full lg:px-3 lg:py-2 align-items-center header-link border-left-2 lg:border-bottom-2 lg:border-left-none border-transparent font-medium cursor-pointer transition-colors transition-duration-150 p-ripple"
           >
-            <Icon icon="lucide:users-round" class="mr-2" width="20" />
+            <Icon :icon="icons.group" class="header-icon mr-2" />
             <span>我的群組</span>
           </RouterLink>
         </li>
@@ -106,7 +137,7 @@ const mobileItems: MenuItem[] = [
             @click="logout"
             class="header-link flex px-6 p-3 h-full lg:px-3 lg:py-2 align-items-center border-left-2 lg:border-bottom-2 lg:border-left-none border-transparent font-medium cursor-pointer transition-colors transition-duration-150 p-ripple"
           >
-            <Icon icon="lucide:log-out" class="mr-2" width="20" />
+            <Icon :icon="icons.logout" class="header-icon mr-2" />
             <span>登出</span>
           </a>
         </li>
@@ -127,6 +158,12 @@ const mobileItems: MenuItem[] = [
 
 .header-link {
   color: var(--text-secondary-color);
+}
+
+.header-icon {
+  width: 1.2rem;
+  height: 1.2rem;
+  flex-shrink: 0;
 }
 
 .header-link:hover {
