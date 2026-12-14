@@ -5,7 +5,7 @@ import java.util.List;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 public record RestaurantMapResponse(
-        @Schema(description = "附近餐廳列表") List<Restaurant> restaurants,
+        @Schema(description = "餐廳列表") List<Restaurant> restaurants,
         @Schema(description = "找到的餐廳總筆數") Integer total,
         @Schema(description = "目前搜尋緯度") Double latitude,
         @Schema(description = "目前搜尋經度") Double longitude) {
