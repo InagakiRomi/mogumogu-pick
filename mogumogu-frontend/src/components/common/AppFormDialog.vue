@@ -1,149 +1,152 @@
-<script setup lang="ts">
-import Dialog from 'primevue/dialog'
-import AppButton from './AppButton.vue'
+<script setup lang="ts" generic="T extends Record<string, string | number>">
+import AppDialog from './AppDialog.vue'
+import AppInput from './AppInput.vue'
+import AppSelect from './AppSelect.vue'
 
-withDefaults(
-  defineProps<{
-    title: string
-    submitLabel?: string
-    cancelLabel?: string
-    loading?: boolean
-    submitDisabled?: boolean
-    errorMessage?: string
-  }>(),
-  {
-    submitLabel: '確定',
-    cancelLabel: '取消',
-    loading: false,
-    submitDisabled: false,
-    errorMessage: '',
-  },
+type FieldValue = string | number
+
+type BaseField = {
+  key: Extract<keyof T, string>
+  id: string
+  label: string
+  placeholder?: string
+  requiredMessage?: string
+  disabled?: boolean
+  help?: string
+}
+
+type FormField = BaseField & (
+  | {
+      type: 'input'
+      maxlength?: number
+      showCount?: boolean
+      pattern?: RegExp
+      invalidMessage?: string
+    }
+  | {
+      type: 'select'
+      options: { label: string; value: FieldValue }[]
+      emptyMessage?: string
+      loading?: boolean
+    }
 )
 
+const props = withDefaults(defineProps<{
+  title: string
+  fields: FormField[]
+  message?: string
+  submitLabel?: string
+  cancelLabel?: string
+  loading?: boolean
+  submitDisabled?: boolean
+  closable?: boolean
+}>(), { closable: true })
+
 const visible = defineModel<boolean>('visible', { required: true })
+const form = defineModel<T>({ required: true })
+const errorMessage = defineModel<string>('errorMessage', { required: true })
 const emit = defineEmits<{ submit: [] }>()
+
+/** 更新欄位資料，清除上一次的錯誤提示 */
+function updateField(key: Extract<keyof T, string>, value: FieldValue | null | undefined) {
+  form.value = { ...form.value, [key]: value ?? '' }
+  errorMessage.value = ''
+}
+
+/** 基本欄位驗證，通過後交由頁面呼叫 API */
+function handleSubmit() {
+  if (props.loading || props.submitDisabled) return
+  errorMessage.value = ''
+
+  for (const field of props.fields) {
+    const value = String(form.value[field.key] ?? '').trim()
+
+    if (!value && field.requiredMessage) {
+      errorMessage.value = field.requiredMessage
+      return
+    }
+
+    if (field.type === 'input') {
+      if (field.maxlength != null && value.length > field.maxlength) {
+        errorMessage.value = `${field.label}最多 ${field.maxlength} 個字`
+        return
+      }
+      if (value && field.pattern && !field.pattern.test(value)) {
+        errorMessage.value = field.invalidMessage ?? `${field.label}格式不正確`
+        return
+      }
+    }
+  }
+
+  emit('submit')
+}
 </script>
 
 <template>
-  <Dialog
+  <AppDialog
     v-model:visible="visible"
-    modal
-    :show-header="false"
-    :draggable="false"
-    :close-on-escape="!loading"
-    :dismissable-mask="false"
-    :aria-label="title"
-    :style="{ width: 'min(440px, calc(100vw - 32px))' }"
-    :pt="{
-      root: {
-        style: 'border: none; background: transparent; box-shadow: none; overflow: visible;',
-      },
-      content: { style: 'padding: 0; background: transparent; overflow: visible;' },
-    }"
+    type="form"
+    :title="title"
+    :message="message"
+    :submit-label="submitLabel"
+    :cancel-label="cancelLabel"
+    :loading="loading"
+    :submit-disabled="submitDisabled"
+    :error-message="errorMessage"
+    :closable="closable"
+    @submit="handleSubmit"
   >
-    <form
-      class="app-form-dialog"
-      :aria-busy="loading"
-      @submit.prevent="!loading && !submitDisabled && emit('submit')"
-    >
-      <button
-        type="button"
-        class="form-close"
-        aria-label="關閉視窗"
-        :disabled="loading"
-        @click="visible = false"
-      >
-        &times;
-      </button>
-      <h2 class="form-title">{{ title }}</h2>
-      <div class="form-fields">
-        <slot />
-      </div>
-      <p v-if="errorMessage" class="form-error" role="alert">{{ errorMessage }}</p>
-      <div class="form-actions">
-        <AppButton
-          type="button"
-          variant="beige"
-          :label="cancelLabel"
-          :disabled="loading"
-          @click="visible = false"
+    <div v-for="field in fields" :key="field.key" class="form-field">
+      <template v-if="field.type === 'input'">
+        <AppInput
+          :id="field.id"
+          :model-value="String(form[field.key] ?? '')"
+          :label="field.label"
+          :placeholder="field.placeholder"
+          :maxlength="field.maxlength"
+          :disabled="loading || field.disabled"
+          @update:model-value="updateField(field.key, $event)"
         />
-        <AppButton
-          type="submit"
-          variant="brown"
-          :label="submitLabel"
-          :loading="loading"
-          :disabled="loading || submitDisabled"
-        />
-      </div>
-    </form>
-  </Dialog>
+        <div v-if="field.showCount && field.maxlength != null" class="field-count">
+          {{ String(form[field.key] ?? '').length }} / {{ field.maxlength }}
+        </div>
+      </template>
+
+      <AppSelect
+        v-else
+        :id="field.id"
+        :model-value="form[field.key] ?? ''"
+        :label="field.label"
+        :options="field.options"
+        :placeholder="field.placeholder"
+        :empty-message="field.emptyMessage"
+        :loading="field.loading"
+        :disabled="loading || field.disabled || field.loading"
+        @update:model-value="updateField(field.key, $event)"
+      />
+
+      <p v-if="field.help" class="field-help">{{ field.help }}</p>
+    </div>
+
+    <slot />
+  </AppDialog>
 </template>
 
 <style scoped>
-.app-form-dialog {
-  position: relative;
-  box-sizing: border-box;
-  width: 100%;
-  padding: 30px 28px 28px;
-  border-radius: 20px;
-  background: var(--light-beige-color);
-  color: var(--deep-brown-color);
-  box-shadow: 0 12px 36px rgb(58 37 25 / 16%);
-}
-.form-close {
-  position: absolute;
-  top: 12px;
-  right: 16px;
-  padding: 0 5px;
-  border: none;
-  background: transparent;
-  color: var(--brown-color);
-  font-size: 26px;
-  line-height: 1.2;
-  cursor: pointer;
-}
-.form-close:disabled {
-  opacity: 0.5;
-  cursor: default;
-}
-.form-title {
-  margin: 0 24px 24px;
-  text-align: center;
-  color: var(--brown-color);
-  font-size: var(--font-size-heading);
-  font-weight: var(--font-weight-bold);
-}
-.form-fields {
+.form-field {
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  min-width: 0;
+  gap: 0.5rem;
 }
-.form-error {
-  margin: 12px 0 0;
-  color: var(--deep-pink-hover-color);
+
+.field-count {
+  margin-top: 0.5rem;
+  text-align: right;
+  color: var(--brown-color);
   font-size: var(--font-size-body);
-  overflow-wrap: anywhere;
 }
-.form-actions {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-  margin-top: 26px;
-}
-.form-actions :deep(.primary-button) {
-  width: 100%;
-  min-height: 44px;
-}
-.form-close:focus-visible,
-.form-actions :deep(.primary-button:focus-visible) {
-  outline: 2px solid var(--brown-color);
-  outline-offset: 3px;
-}
-@media (max-width: 480px) {
-  .app-form-dialog {
-    padding: 28px 20px 20px;
-  }
+
+.field-help {
+  margin: 0;
 }
 </style>

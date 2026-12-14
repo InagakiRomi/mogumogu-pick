@@ -7,7 +7,7 @@ import axios from 'axios'
 import AppButton from '@/components/common/AppButton.vue'
 import AppInput from '@/components/common/AppInput.vue'
 import AppSelect from '@/components/common/AppSelect.vue'
-import MessageDialog from '@/components/common/MessageDialog.vue'
+import AppDialog from '@/components/common/AppDialog.vue'
 import { useErrorDialog, isGlobalError } from '@/composables/useErrorDialog'
 import { authApi } from '@/api/authApi'
 import type { UserRole } from '@/types/authType'
@@ -132,7 +132,7 @@ async function handleRegister() {
       </form>
     </div>
 
-    <MessageDialog
+    <AppDialog
       v-model:visible="errorVisible"
       type="error"
       title="註冊失敗"

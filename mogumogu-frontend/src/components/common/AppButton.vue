@@ -1,16 +1,34 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import Button from 'primevue/button'
 
-withDefaults(defineProps<{ variant?: 'pink' | 'brown' | 'beige' | 'green' | 'purple' }>(), {
-  variant: 'pink',
-})
+defineOptions({ inheritAttrs: false })
+
+const props = withDefaults(
+  defineProps<{
+    variant?: 'pink' | 'brown' | 'beige' | 'green' | 'purple'
+    appearance?: 'solid' | 'icon-square'
+    active?: boolean
+  }>(),
+  {
+    variant: 'pink',
+    appearance: 'solid',
+    active: false,
+  },
+)
+
+const buttonClasses = computed(() => [
+  `primary-button--${props.variant}`,
+  `primary-button--${props.appearance}`,
+  { 'primary-button--active': props.active },
+])
 </script>
 
 <template>
-  <Button v-if="$slots.default" v-bind="$attrs" class="primary-button" :class="`primary-button--${variant}`">
+  <Button v-if="$slots.default" v-bind="$attrs" class="primary-button" :class="buttonClasses">
     <slot />
   </Button>
-  <Button v-else v-bind="$attrs" class="primary-button" :class="`primary-button--${variant}`" />
+  <Button v-else v-bind="$attrs" class="primary-button" :class="buttonClasses" />
 </template>
 
 <style scoped>
@@ -68,5 +86,39 @@ withDefaults(defineProps<{ variant?: 'pink' | 'brown' | 'beige' | 'green' | 'pur
   background: var(--app-button-active-color);
   border-color: var(--app-button-active-color);
   color: var(--app-button-text-color, var(--light-beige-color));
+}
+
+/* 方形圖示按鈕 */
+.primary-button--icon-square {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: none;
+}
+
+.primary-button--icon-square.primary-button--beige {
+  --app-button-interaction-text-color: var(--brown-color);
+}
+
+/* 選單展開及滑鼠移入 */
+.primary-button--icon-square:not(:disabled):hover,
+.primary-button--icon-square.primary-button--active:not(:disabled) {
+  background: var(--app-button-hover-color);
+  color: var(--app-button-interaction-text-color, var(--app-button-text-color, var(--light-beige-color)));
+}
+
+.primary-button--icon-square:not(:disabled):active {
+  background: var(--app-button-active-color);
+  color: var(--app-button-interaction-text-color, var(--app-button-text-color, var(--light-beige-color)));
+}
+
+.primary-button:focus-visible {
+  outline: 2px solid var(--app-button-color);
+  outline-offset: 3px;
 }
 </style>
