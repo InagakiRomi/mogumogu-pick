@@ -35,8 +35,9 @@ const model = defineModel<T | ''>({ required: true })
         option-label="label"
         option-value="value"
         placeholder="請選擇"
-        scroll-height="250px"
-        append-to="self"
+        scroll-height="min(250px, 40dvh)"
+        append-to="body"
+        overlay-class="app-select-overlay"
         v-bind="$attrs"
         fluid
       />
@@ -49,7 +50,10 @@ const model = defineModel<T | ''>({ required: true })
   display: flex;
   flex-direction: column;
   gap: 6px;
+}
 
+.app-select,
+:global(.app-select-overlay) {
   /* 下拉欄位 */
   --p-select-background: var(--light-beige-color);
   --p-select-color: var(--deep-brown-color);
@@ -135,15 +139,21 @@ const model = defineModel<T | ''>({ required: true })
   width: 40px;
 }
 
+/* 選項過多時，允許在選單內上下捲動 */
+:global(.app-select-overlay .p-select-list-container) {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
 /* 下拉選單的每個選項 */
-.app-select :deep(.p-select-option) {
+:global(.app-select-overlay .p-select-option) {
   padding: 15px 10px;
   font-size: var(--font-size-body);
   font-weight: var(--font-weight-regular);
 }
 
 /* 無資料及搜尋無結果的提示 */
-.app-select :deep(.p-select-empty-message) {
+:global(.app-select-overlay .p-select-empty-message) {
   min-height: 80px;
   display: flex;
   align-items: center;

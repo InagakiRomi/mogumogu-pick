@@ -13,3 +13,24 @@ export interface RestaurantResponse {
   createdAt: string | null
   updatedAt: string | null
 }
+
+/** 新增餐廳 */
+export interface RestaurantCreateRequest {
+  categoryId: number
+  restaurantName: string
+  address: string
+  note: string
+  imageUrl: string
+}
+
+/** 修改餐廳 */
+export interface RestaurantUpdateRequest {
+  categoryId?: number
+  displayOrderId?: number
+  selectedCount?: number
+  restaurantName?: string
+  address?: string
+  note?: string
+  imageUrl?: string
+  lastSelectedAt?: string
+}

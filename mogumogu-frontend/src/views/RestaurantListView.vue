@@ -1,19 +1,21 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
+import { isAxiosError } from 'axios'
 import type { MenuItem } from 'primevue/menuitem'
 
 import AppSearchBar from '@/components/common/AppSearchBar.vue'
 import AppCardList from '@/components/common/AppCardList.vue'
 import AppList from '@/components/common/AppList.vue'
 import AppDialog from '@/components/common/AppDialog.vue'
+import RestaurantFormDialog from '@/components/restaurant/RestaurantFormDialog.vue'
 import { useErrorDialog, isGlobalError } from '@/composables/useErrorDialog'
 import { restaurantCategoryApi } from '@/api/restaurantCategoryApi'
 import { restaurantApi } from '@/api/restaurantApi'
 import { useAuthStore } from '@/stores/authStore'
 import { formatDateTime } from '@/utils/dateUtils'
 
-import type { RestaurantResponse } from '@/types/restaurantType'
+import type { RestaurantResponse, RestaurantCreateRequest } from '@/types/restaurantType'
 import type { RestaurantCategoryResponse } from '@/types/restaurantCategoryType'
 
 /** 搜尋條件格式 */
@@ -44,16 +46,27 @@ const page = ref(0)
 const totalRecords = ref(0)
 let latestRequestId = 0
 
-/** 餐廳選單選項：固定項目，後續新增餐廳操作直接使用 command */
-const restaurantMenuItems: MenuItem[] = [
-  { label: '新增餐廳', icon: 'pi pi-plus' },
-]
+// 新增餐廳視窗
+const addRestaurantVisible = ref(false)
+const addRestaurantLoading = ref(false)
+const addRestaurantError = ref('')
+const addRestaurantSuccessVisible = ref(false)
+
+/** 餐廳選單選項 */
+const restaurantMenuItems = computed<MenuItem[]>(() => [
+  {
+    label: '新增餐廳',
+    icon: 'pi pi-plus',
+    disabled: authStore.accessGroupId == null || addRestaurantLoading.value,
+    command: openAddRestaurantDialog,
+  },
+])
 
 /** 餐廳排序選項 */
 const sortOptions = [
   { label: '自訂排序', value: 'displayOrderId,asc' },
-  { label: '抽選次數最多', value: 'selectedCount,desc' },
-  { label: '抽選次數最少', value: 'selectedCount,asc' },
+  { label: '選擇次數最多', value: 'selectedCount,desc' },
+  { label: '選擇次數最少', value: 'selectedCount,asc' },
   { label: '近期選擇', value: 'lastSelectedAt,desc' },
   { label: '最新新增', value: 'createdAt,desc' },
 ]
@@ -92,7 +105,7 @@ const cards = computed(() =>
       },
       {
         icon: 'lucide:clock',
-        text: `上次抽選：${formatDateTime(restaurant.lastSelectedAt, '尚未抽選')}`,
+        text: `上次選擇：${formatDateTime(restaurant.lastSelectedAt, '尚未選擇')}`,
       },
       {
         icon: 'lucide:calendar-plus',
@@ -102,10 +115,66 @@ const cards = computed(() =>
     description: restaurant.note,
     footer: {
       icon: 'lucide:shuffle',
-      text: `已抽選 ${restaurant.selectedCount} 次`,
+      text: `已選擇 ${restaurant.selectedCount} 次`,
     },
   })),
 )
+
+/** 開啟新增餐廳視窗 */
+function openAddRestaurantDialog() {
+  if (authStore.accessGroupId == null || addRestaurantLoading.value) return
+
+  addRestaurantError.value = ''
+  addRestaurantVisible.value = true
+}
+
+/** 新增餐廳 */
+async function handleAddRestaurant(request: RestaurantCreateRequest) {
+  if (!addRestaurantVisible.value || addRestaurantLoading.value) return
+
+  const groupId = authStore.accessGroupId
+  addRestaurantError.value = ''
+
+  if (groupId == null) {
+    addRestaurantError.value = '無法取得群組資料'
+    return
+  }
+
+  const currentRoute = router.currentRoute.value
+  addRestaurantLoading.value = true
+
+  try {
+    await restaurantApi.createRestaurant(request)
+    if (router.currentRoute.value !== currentRoute || authStore.accessGroupId !== groupId) return
+
+    addRestaurantVisible.value = false
+    addRestaurantSuccessVisible.value = true
+
+    // 更新餐廳清單與總筆數，保留目前的搜尋條件及頁碼
+    await loadRestaurants()
+  } catch (error) {
+    if (router.currentRoute.value !== currentRoute || authStore.accessGroupId !== groupId) return
+    if (isGlobalError(error)) return
+
+    if (isAxiosError(error)) {
+      switch (error.response?.status) {
+        case 400:
+          addRestaurantError.value = '餐廳資料格式不正確'
+          return
+        case 403:
+          addRestaurantError.value = '沒有權限新增餐廳'
+          return
+        case 404:
+          addRestaurantError.value = '找不到群組或餐廳分類'
+          return
+      }
+    }
+
+    addRestaurantError.value = '新增餐廳失敗，請稍後再試'
+  } finally {
+    addRestaurantLoading.value = false
+  }
+}
 
 /** 預設搜尋條件 */
 function defaultFilters(): SearchFilters {
@@ -261,6 +330,21 @@ onMounted(async () => {
 
       <AppCardList :items="cards" action-label="詳細內容" />
     </AppList>
+
+    <!-- 新增餐廳 -->
+    <RestaurantFormDialog
+      v-model:visible="addRestaurantVisible"
+      v-model:error-message="addRestaurantError"
+      :categories="restaurantCategories"
+      :loading="addRestaurantLoading"
+      @submit="handleAddRestaurant"
+    />
+
+    <AppDialog
+      v-model:visible="addRestaurantSuccessVisible"
+      type="success"
+      message="新增餐廳成功"
+    />
 
     <!-- 錯誤視窗 -->
     <AppDialog

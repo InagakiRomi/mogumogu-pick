@@ -1,5 +1,9 @@
 import api from '@/api/axios'
-import type { RestaurantResponse } from '@/types/restaurantType'
+import type {
+  RestaurantResponse,
+  RestaurantCreateRequest,
+  RestaurantUpdateRequest,
+} from '@/types/restaurantType'
 import type { PageResponse } from '@/types/paginationType'
 
 export const restaurantApi = {
@@ -26,5 +30,24 @@ export const restaurantApi = {
     )
 
     return response.data
+  },
+
+  /** 新增餐廳 */
+  async createRestaurant(request: RestaurantCreateRequest) {
+    const response = await api.post<RestaurantResponse>('/restaurants', request)
+
+    return response.data
+  },
+
+  /** 修改餐廳 */
+  async updateRestaurant(restaurantId: number, request: RestaurantUpdateRequest) {
+    const response = await api.patch<RestaurantResponse>(`/restaurants/${restaurantId}`, request)
+
+    return response.data
+  },
+
+  /** 刪除餐廳 */
+  async deleteRestaurant(restaurantId: number) {
+    await api.delete<void>(`/restaurants/${restaurantId}`)
   },
 }

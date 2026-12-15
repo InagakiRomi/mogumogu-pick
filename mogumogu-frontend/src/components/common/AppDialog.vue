@@ -148,6 +148,11 @@ function handleSubmit() {
   position: relative;
   box-sizing: border-box;
   width: 100%;
+  /* 內容超出視窗高度時，可在彈跳視窗內上下捲動 */
+  max-height: 90vh;
+  max-height: 90dvh;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
   padding: 34px 28px 28px;
   border-radius: 20px;
   background-color: var(--light-beige-color);
