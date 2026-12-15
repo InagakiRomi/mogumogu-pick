@@ -6,7 +6,7 @@ import type { MenuItem } from 'primevue/menuitem'
 import AppSearchBar from '@/components/common/AppSearchBar.vue'
 import AppCardList from '@/components/common/AppCardList.vue'
 import AppList from '@/components/common/AppList.vue'
-import MessageDialog from '@/components/common/MessageDialog.vue'
+import AppDialog from '@/components/common/AppDialog.vue'
 import { useErrorDialog, isGlobalError } from '@/composables/useErrorDialog'
 import { restaurantCategoryApi } from '@/api/restaurantCategoryApi'
 import { restaurantApi } from '@/api/restaurantApi'
@@ -263,7 +263,7 @@ onMounted(async () => {
     </AppList>
 
     <!-- 錯誤視窗 -->
-    <MessageDialog
+    <AppDialog
       v-model:visible="errorVisible"
       type="error"
       title="發生錯誤"

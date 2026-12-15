@@ -6,7 +6,7 @@ import axios from 'axios'
 
 import AppButton from '@/components/common/AppButton.vue'
 import AppInput from '@/components/common/AppInput.vue'
-import MessageDialog from '@/components/common/MessageDialog.vue'
+import AppDialog from '@/components/common/AppDialog.vue'
 import { useErrorDialog, isGlobalError } from '@/composables/useErrorDialog'
 import { authApi } from '@/api/authApi'
 import { useAuthStore } from '@/stores/authStore'
@@ -103,7 +103,7 @@ async function handleLogin() {
       </form>
     </div>
 
-    <MessageDialog
+    <AppDialog
       v-model:visible="errorVisible"
       type="error"
       title="登入失敗"

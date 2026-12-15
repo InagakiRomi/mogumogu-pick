@@ -7,12 +7,10 @@ import Tag from 'primevue/tag'
 import type { MenuItem } from 'primevue/menuitem'
 
 import AppTableList from '@/components/common/AppTableList.vue'
+import AppDialog from '@/components/common/AppDialog.vue'
 import AppFormDialog from '@/components/common/AppFormDialog.vue'
-import AppInput from '@/components/common/AppInput.vue'
-import AppSelect from '@/components/common/AppSelect.vue'
 import AppList from '@/components/common/AppList.vue'
 import AppIconMenu from '@/components/common/AppIconMenu.vue'
-import MessageDialog from '@/components/common/MessageDialog.vue'
 import { useErrorDialog, isGlobalError } from '@/composables/useErrorDialog'
 import { useAuth } from '@/composables/useAuth'
 import { groupApi } from '@/api/groupApi'
@@ -78,13 +76,25 @@ const visibleAvatars = computed(() => {
 const MAX_GROUP_NAME_LENGTH = 32
 const renameVisible = ref(false)
 const renameLoading = ref(false)
-const newGroupName = ref('')
+const renameForm = ref({ groupName: '' })
+const renameFields = [
+  {
+    key: 'groupName' as const,
+    id: 'group-name',
+    type: 'input' as const,
+    label: '群組名稱',
+    placeholder: '請輸入群組名稱',
+    maxlength: MAX_GROUP_NAME_LENGTH,
+    showCount: true,
+    requiredMessage: '請輸入群組名稱',
+  },
+]
 const renameError = ref('')
 const successVisible = ref(false)
 
 function openRenameDialog() {
   if (!isGroupAdmin.value || !group.value || groupLoading.value || renameLoading.value) return
-  newGroupName.value = group.value.groupName
+  renameForm.value.groupName = group.value.groupName
   renameError.value = ''
   renameVisible.value = true
 }
@@ -92,17 +102,9 @@ function openRenameDialog() {
 async function handleRenameGroup() {
   if (!isGroupAdmin.value || renameLoading.value) return
   const groupId = authStore.accessGroupId
-  const groupName = newGroupName.value.trim()
+  const groupName = renameForm.value.groupName.trim()
   renameError.value = ''
 
-  if (!groupName) {
-    renameError.value = '請輸入群組名稱'
-    return
-  }
-  if (groupName.length > MAX_GROUP_NAME_LENGTH) {
-    renameError.value = `群組名稱最多 ${MAX_GROUP_NAME_LENGTH} 個字`
-    return
-  }
   if (groupId == null || !group.value) {
     renameError.value = '無法取得群組資料'
     return
@@ -144,7 +146,19 @@ async function handleRenameGroup() {
 // 新增群組成員表單
 const addMemberVisible = ref(false)
 const addMemberLoading = ref(false)
-const memberEmail = ref('')
+const addMemberForm = ref({ email: '' })
+const addMemberFields = [
+  {
+    key: 'email' as const,
+    id: 'member-email',
+    type: 'input' as const,
+    label: '電子郵件',
+    placeholder: '請輸入成員的電子郵件',
+    requiredMessage: '請輸入電子郵件',
+    pattern: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+    invalidMessage: '請輸入正確的電子郵件格式',
+  },
+]
 const addMemberError = ref('')
 const addMemberSuccessVisible = ref(false)
 
@@ -152,7 +166,7 @@ const addMemberSuccessVisible = ref(false)
 function openAddMemberDialog() {
   if (!isGroupAdmin.value || !group.value || groupLoading.value || addMemberLoading.value) return
 
-  memberEmail.value = ''
+  addMemberForm.value.email = ''
   addMemberError.value = ''
   addMemberVisible.value = true
 }
@@ -162,17 +176,9 @@ async function handleAddGroupMember() {
   if (!isGroupAdmin.value || !addMemberVisible.value || addMemberLoading.value) return
 
   const groupId = authStore.accessGroupId
-  const email = memberEmail.value.trim()
+  const email = addMemberForm.value.email.trim()
   addMemberError.value = ''
 
-  if (!email) {
-    addMemberError.value = '請輸入電子郵件'
-    return
-  }
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    addMemberError.value = '請輸入正確的電子郵件格式'
-    return
-  }
   if (groupId == null || !group.value) {
     addMemberError.value = '無法取得群組資料'
     return
@@ -223,7 +229,7 @@ const memberAction = ref<MemberAction>('remove')
 const memberSelectVisible = ref(false)
 const memberSelectLoading = ref(false)
 const memberListLoading = ref(false)
-const selectedMemberUserId = ref<number | ''>('')
+const memberSelectForm = ref<{ userId: number | '' }>({ userId: '' })
 const memberSelectError = ref('')
 const removeMemberSuccessVisible = ref(false)
 const transferAdminSuccessVisible = ref(false)
@@ -244,6 +250,21 @@ const memberOptions = computed(() =>
     })),
 )
 
+const memberSelectFields = computed(() => [
+  {
+    key: 'userId' as const,
+    id: 'select-member',
+    type: 'select' as const,
+    label: '群組成員',
+    options: memberOptions.value,
+    placeholder: '請選擇群組成員',
+    emptyMessage: '目前沒有可選擇的群組成員',
+    requiredMessage: '請選擇群組成員',
+    loading: memberListLoading.value,
+    help: isTransferAdmin.value ? '移轉後，您將成為一般群組成員。' : undefined,
+  },
+])
+
 /** 開啟群組成員選擇視窗 */
 async function openMemberSelectDialog(action: MemberAction) {
   if (
@@ -255,7 +276,7 @@ async function openMemberSelectDialog(action: MemberAction) {
   if (groupId == null) return
 
   memberAction.value = action
-  selectedMemberUserId.value = ''
+  memberSelectForm.value.userId = ''
   memberSelectError.value = ''
   selectableMembers.value = []
   memberSelectVisible.value = true
@@ -302,7 +323,7 @@ async function handleMemberSelectSubmit() {
 
   const groupId = authStore.accessGroupId
   const currentUserId = authStore.accessUserId
-  const userId = selectedMemberUserId.value
+  const userId = memberSelectForm.value.userId
   const action = memberAction.value
   const actionName = action === 'transfer' ? '移轉群組管理權' : '移除群組成員'
   memberSelectError.value = ''
@@ -657,84 +678,57 @@ onMounted(async () => {
     <!-- 修改群組名稱 -->
     <AppFormDialog
       v-model:visible="renameVisible"
+      v-model="renameForm"
+      v-model:error-message="renameError"
       title="修改群組名稱"
       submit-label="儲存"
+      :fields="renameFields"
       :loading="renameLoading"
-      :error-message="renameError"
       @submit="handleRenameGroup"
-    >
-      <AppInput
-        id="group-name"
-        v-model="newGroupName"
-        label="群組名稱"
-        placeholder="請輸入群組名稱"
-        :maxlength="MAX_GROUP_NAME_LENGTH"
-        :disabled="renameLoading"
-        @update:model-value="renameError = ''"
-      />
-      <div class="group-name-count">{{ newGroupName.length }} / {{ MAX_GROUP_NAME_LENGTH }}</div>
-    </AppFormDialog>
+    />
 
-    <MessageDialog v-model:visible="successVisible" type="success" message="群組名稱已修改成功" />
+    <AppDialog v-model:visible="successVisible" type="success" message="群組名稱已修改成功" />
 
     <!-- 新增群組成員 -->
     <AppFormDialog
       v-model:visible="addMemberVisible"
+      v-model="addMemberForm"
+      v-model:error-message="addMemberError"
       title="新增群組成員"
       submit-label="邀請"
+      :fields="addMemberFields"
       :loading="addMemberLoading"
-      :error-message="addMemberError"
       @submit="handleAddGroupMember"
-    >
-      <AppInput
-        id="member-email"
-        v-model="memberEmail"
-        label="電子郵件"
-        placeholder="請輸入成員的電子郵件"
-        :disabled="addMemberLoading"
-        @update:model-value="addMemberError = ''"
-      />
-    </AppFormDialog>
+    />
 
-    <MessageDialog v-model:visible="addMemberSuccessVisible" type="success" message="邀請成功" />
+    <AppDialog v-model:visible="addMemberSuccessVisible" type="success" message="邀請成功" />
 
     <!-- 群組成員選擇視窗 -->
     <AppFormDialog
       v-model:visible="memberSelectVisible"
+      v-model="memberSelectForm"
+      v-model:error-message="memberSelectError"
       :title="memberSelectTitle"
       :submit-label="isTransferAdmin ? '確定移轉' : '確定移除'"
+      :fields="memberSelectFields"
       :loading="memberSelectLoading || memberListLoading"
-      :error-message="memberSelectError"
       @submit="handleMemberSelectSubmit"
-    >
-      <div class="member-select-field">
-        <AppSelect
-          id="select-member"
-          v-model="selectedMemberUserId"
-          label="群組成員"
-          :options="memberOptions"
-          placeholder="請選擇群組成員"
-          empty-message="目前沒有可選擇的群組成員"
-          :loading="memberListLoading"
-          :disabled="memberSelectLoading || memberListLoading"
-          @update:model-value="memberSelectError = ''"
-        />
-        <p v-if="isTransferAdmin">移轉後，您將成為一般群組成員。</p>
-      </div>
-    </AppFormDialog>
+    />
 
-    <MessageDialog v-model:visible="removeMemberSuccessVisible" type="success" message="移除成功" />
+    <AppDialog v-model:visible="removeMemberSuccessVisible" type="success" message="移除成功" />
 
     <!-- 移轉管理權成功後，提醒重新登入 -->
-    <MessageDialog
+    <AppDialog
       v-model:visible="transferAdminSuccessVisible"
       type="success"
       message="移轉成功，請重新登入"
-      @click="logout"
+      :closable="false"
+      @submit="logout"
     />
 
     <!-- 退出群組確認視窗 -->
-    <AppFormDialog
+    <AppDialog
+      type="confirm"
       v-model:visible="leaveVisible"
       title="退出群組"
       submit-label="確定退出"
@@ -743,18 +737,19 @@ onMounted(async () => {
       @submit="handleLeaveGroup"
     >
       <p>確定要退出「{{ group?.groupName }}」嗎？</p>
-    </AppFormDialog>
+    </AppDialog>
 
     <!-- 退出群組成功後，提醒重新登入 -->
-    <MessageDialog
+    <AppDialog
       v-model:visible="leaveSuccessVisible"
       type="success"
       message="退出群組成功，請重新登入"
-      @click="logout"
+      :closable="false"
+      @submit="logout"
     />
 
     <!-- 錯誤視窗 -->
-    <MessageDialog
+    <AppDialog
       v-model:visible="errorVisible"
       type="error"
       title="發生錯誤"
@@ -764,20 +759,6 @@ onMounted(async () => {
 </template>
 
 <style scoped>
-/* 群組成員選擇表單 */
-.member-select-field {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
-
-/* 群組名稱字數提示 */
-.group-name-count {
-  text-align: right;
-  color: var(--brown-color);
-  font-size: var(--font-size-body);
-}
-
 /* 群組資訊 */
 .group-header {
   display: flex;

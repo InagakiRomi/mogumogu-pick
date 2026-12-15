@@ -5,7 +5,7 @@ import { setErrorHandler } from '@/api/axios'
 
 import AppHeader from '@/components/layout/AppHeader.vue'
 import AppFooter from '@/components/layout/AppFooter.vue'
-import MessageDialog from '@/components/common/MessageDialog.vue'
+import AppDialog from '@/components/common/AppDialog.vue'
 
 const errorVisible = ref(false)
 const errorMessage = ref('')
@@ -41,7 +41,7 @@ onMounted(async () => {
     <AppFooter />
   </div>
 
-  <MessageDialog v-model:visible="errorVisible" type="error" :message="errorMessage" />
+  <AppDialog v-model:visible="errorVisible" type="error" :message="errorMessage" />
 </template>
 
 <style scoped>

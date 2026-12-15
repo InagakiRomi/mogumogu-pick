@@ -5,9 +5,8 @@ import { useRouter } from 'vue-router'
 import { useAuth } from '@/composables/useAuth'
 import AppButton from '@/components/common/AppButton.vue'
 import { isAxiosError } from 'axios'
+import AppDialog from '@/components/common/AppDialog.vue'
 import AppFormDialog from '@/components/common/AppFormDialog.vue'
-import AppInput from '@/components/common/AppInput.vue'
-import MessageDialog from '@/components/common/MessageDialog.vue'
 import { isGlobalError } from '@/composables/useErrorDialog'
 import { groupApi } from '@/api/groupApi'
 
@@ -16,14 +15,26 @@ const { logout } = useAuth()
 
 const MAX_GROUP_NAME_LENGTH = 32
 const visible = ref(false)
-const groupName = ref('')
+const createForm = ref({ groupName: '' })
+const createFields = [
+  {
+    key: 'groupName' as const,
+    id: 'group-name',
+    type: 'input' as const,
+    label: '群組名稱',
+    placeholder: '請輸入群組名稱',
+    maxlength: MAX_GROUP_NAME_LENGTH,
+    showCount: true,
+    requiredMessage: '請輸入群組名稱',
+  },
+]
 const loading = ref(false)
 const errorMessage = ref('')
 const successVisible = ref(false)
 
 /** 開啟建立群組視窗 */
 function openCreateGroupDialog() {
-  groupName.value = ''
+  createForm.value.groupName = ''
   errorMessage.value = ''
   visible.value = true
 }
@@ -32,18 +43,8 @@ function openCreateGroupDialog() {
 async function handleCreateGroup() {
   if (loading.value || successVisible.value) return
 
-  const name = groupName.value.trim()
+  const name = createForm.value.groupName.trim()
   errorMessage.value = ''
-
-  if (!name) {
-    errorMessage.value = '請輸入群組名稱'
-    return
-  }
-
-  if (name.length > MAX_GROUP_NAME_LENGTH) {
-    errorMessage.value = `群組名稱最多 ${MAX_GROUP_NAME_LENGTH} 個字`
-    return
-  }
 
   const currentRoute = router.currentRoute.value
   loading.value = true
@@ -104,41 +105,26 @@ async function handleCreateGroup() {
     <!-- 建立群組視窗 -->
     <AppFormDialog
       v-model:visible="visible"
+      v-model="createForm"
+      v-model:error-message="errorMessage"
       title="建立群組"
       submit-label="建立群組"
+      :fields="createFields"
       :loading="loading"
-      :error-message="errorMessage"
       @submit="handleCreateGroup"
-    >
-      <AppInput
-        id="group-name"
-        v-model="groupName"
-        label="群組名稱"
-        placeholder="請輸入群組名稱"
-        :maxlength="MAX_GROUP_NAME_LENGTH"
-        :disabled="loading"
-        @update:model-value="errorMessage = ''"
-      />
-      <div class="group-name-count">{{ groupName.length }} / {{ MAX_GROUP_NAME_LENGTH }}</div>
-    </AppFormDialog>
+    />
 
-    <MessageDialog
+    <AppDialog
       v-model:visible="successVisible"
       type="success"
       message="群組建立成功，請重新登入"
-      @click="logout"
+      :closable="false"
+      @submit="logout"
     />
   </div>
 </template>
 
 <style scoped>
-/* 群組名稱字數提示 */
-.group-name-count {
-  text-align: right;
-  color: var(--brown-color);
-  font-size: var(--font-size-body);
-}
-
 .no-group {
   min-height: calc(100dvh - 60px);
   padding: 24px;

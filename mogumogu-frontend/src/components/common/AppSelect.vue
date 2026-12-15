@@ -50,12 +50,29 @@ const model = defineModel<T | ''>({ required: true })
   flex-direction: column;
   gap: 6px;
 
+  /* 下拉欄位 */
+  --p-select-background: var(--light-beige-color);
+  --p-select-color: var(--deep-brown-color);
+  --p-select-placeholder-color: var(--brown-color);
+  --p-select-hover-border-color: var(--brown-color);
+  --p-select-focus-border-color: var(--brown-color);
+  --p-select-disabled-background: var(--deep-beige-color);
+  --p-select-disabled-color: var(--brown-color);
+
   /* 下拉箭頭 */
   --p-select-dropdown-color: var(--deep-brown-color);
 
   /* 下拉選單 */
   --p-select-overlay-background: var(--light-beige-color);
   --p-select-overlay-border-color: var(--deep-beige-hover-color);
+  --p-select-overlay-border-radius: 6px;
+  --p-select-overlay-color: var(--deep-brown-color);
+  --p-select-overlay-shadow: 0 6px 18px color-mix(in srgb, var(--deep-brown-color) 15%, transparent);
+  --p-select-list-padding: 4px;
+  --p-select-list-gap: 2px;
+  --p-select-option-border-radius: 4px;
+  --p-select-empty-message-padding: 24px 10px;
+  --p-select-empty-message-color: var(--brown-color);
 
   /* 選項 */
   --p-select-option-color: var(--deep-brown-color);
@@ -94,11 +111,24 @@ const model = defineModel<T | ''>({ required: true })
   box-shadow: none;
 }
 
+.select-container :deep(.p-select:not(.p-disabled):hover),
+.select-container :deep(.p-select:not(.p-disabled).p-focus) {
+  border-color: var(--brown-color);
+}
+
+.select-container :deep(.p-select.p-disabled) {
+  background-color: var(--deep-beige-color);
+}
+
 .select-container :deep(.p-select-label) {
   padding: 15px 8px 15px 10px;
   color: var(--deep-brown-color);
   font-size: var(--font-size-body);
   font-weight: var(--font-weight-regular);
+}
+
+.select-container :deep(.p-select-label.p-placeholder) {
+  color: var(--brown-color);
 }
 
 .select-container :deep(.p-select-dropdown) {
@@ -107,6 +137,20 @@ const model = defineModel<T | ''>({ required: true })
 
 /* 下拉選單的每個選項 */
 .app-select :deep(.p-select-option) {
-  padding: 15px 10px !important;
+  padding: 15px 10px;
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-regular);
+}
+
+/* 無資料及搜尋無結果的提示 */
+.app-select :deep(.p-select-empty-message) {
+  min-height: 80px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  color: var(--brown-color);
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-regular);
 }
 </style>
