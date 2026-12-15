@@ -33,7 +33,7 @@ const {
 } = defineProps<Props>()
 
 // 搜尋條件雙向綁定
-const keyword = defineModel<string>('keyword', { required: true })
+const keyword = defineModel<string>('keyword', { default: '' })
 const sort = defineModel<string>('sort', { default: '' })
 const categories = defineModel<string[]>('categories', { default: () => [] })
 
@@ -74,27 +74,29 @@ const selectedCategory = computed<string | null>({
 <template>
   <section class="app-search-bar">
     <!-- 關鍵字搜尋 -->
-    <div class="search-row">
-      <div class="keyword-field">
-        <Icon icon="mdi:magnify" class="search-icon" />
+    <div class="search-row" :class="{ 'search-row--custom': $slots.controls }">
+      <slot name="controls">
+        <div class="keyword-field">
+          <Icon icon="mdi:magnify" class="search-icon" />
 
-        <AppInput
-          :id="`${idPrefix}-keyword`"
-          v-model="keyword"
-          :label="keywordLabel"
-          :placeholder="placeholder"
-          class="keyword-input"
-          @keyup.enter="emit('search')"
+          <AppInput
+            :id="`${idPrefix}-keyword`"
+            v-model="keyword"
+            :label="keywordLabel"
+            :placeholder="placeholder"
+            class="keyword-input"
+            @keyup.enter="emit('search')"
+          />
+        </div>
+
+        <AppButton type="button" label="搜尋" class="search-button" @click="emit('search')" />
+        <AppButton
+          type="button"
+          label="清除篩選條件"
+          class="search-button"
+          @click="emit('reset')"
         />
-      </div>
-
-      <AppButton type="button" label="搜尋" class="search-button" @click="emit('search')" />
-      <AppButton
-        type="button"
-        label="清除篩選條件"
-        class="search-button"
-        @click="emit('reset')"
-      />
+      </slot>
     </div>
 
     <!-- 排序方式 -->
@@ -162,8 +164,14 @@ const selectedCategory = computed<string | null>({
   z-index: 1;
 }
 
+/* 自訂搜尋欄位 */
+.search-row--custom {
+  align-items: center;
+}
+
 /* 搜尋列元件高度（僅影響此元件） */
 .keyword-field :deep(input.keyword-input),
+.search-row--custom :deep(.p-select),
 .filter-row :deep(.p-select),
 .search-row :deep(.p-button) {
   box-sizing: border-box;
@@ -179,6 +187,7 @@ const selectedCategory = computed<string | null>({
   font-size: var(--font-size-body);
 }
 
+.search-row--custom :deep(.p-select-label),
 .filter-row :deep(.p-select-label) {
   display: flex;
   align-items: center;

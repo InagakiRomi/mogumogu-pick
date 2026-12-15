@@ -16,6 +16,7 @@
   },
   "dependencies": {
     "@iconify/vue": "^5.0.5",
+    "@lucide/vue": "^1.91.0",
     "@primeuix/themes": "2.0.3",
     "axios": "^1.21.1",
     "dayjs": "^1.11.23",
