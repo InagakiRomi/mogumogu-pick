@@ -6,3 +6,9 @@ export interface RestaurantCategoryResponse {
   categoryName: string
   createdAt: string | null
 }
+
+/** 修改餐廳分類請求 */
+export interface RestaurantCategoryUpdateRequest {
+  categoryName?: string
+  displayOrderId?: number
+}

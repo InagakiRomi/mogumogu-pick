@@ -8,6 +8,7 @@ import AppIconMenu from '@/components/common/AppIconMenu.vue'
 import AppList from '@/components/common/AppList.vue'
 import AppButton from '@/components/common/AppButton.vue'
 import AppDialog from '@/components/common/AppDialog.vue'
+import AppManageListDialog from '@/components/common/AppManageListDialog.vue'
 import AppFormDialog from '@/components/common/AppFormDialog.vue'
 import RestaurantFormDialog from '@/components/restaurant/RestaurantFormDialog.vue'
 import { useErrorDialog, isGlobalError } from '@/composables/useErrorDialog'
@@ -147,7 +148,7 @@ async function handleDeleteRestaurant() {
     restaurant.value = null
     dishes.value = []
     showAllDishes.value = false
-    dishEditMode.value = false
+    dishListType.value = 'normal'
     deleteSuccessVisible.value = true
   } catch (error) {
     if (router.currentRoute.value !== currentRoute || isGlobalError(error)) return
@@ -185,7 +186,7 @@ const dishLoading = ref(false)
 const dishError = ref('')
 
 // 餐點編輯模式與刪除確認視窗
-const dishEditMode = ref(false)
+const dishListType = ref<'normal' | 'button'>('normal')
 const dishDeleteVisible = ref(false)
 const dishDeleteLoading = ref(false)
 const dishDeleteError = ref('')
@@ -220,8 +221,8 @@ const dishFields = [
 ]
 
 /** 開啟全部餐點視窗，依操作決定是否顯示編輯按鈕 */
-function openAllDishesDialog(editing = false) {
-  dishEditMode.value = editing
+function openAllDishesDialog(type: 'normal' | 'button' = 'normal') {
+  dishListType.value = type
   showAllDishes.value = true
 }
 
@@ -334,7 +335,7 @@ async function handleDishSubmit() {
 
 /** 開啟刪除餐點確認視窗 */
 function openDeleteDishDialog(dish: DishResponse) {
-  if (!dishEditMode.value || dishDeleteLoading.value || dishLoading.value) return
+  if (dishListType.value !== 'button' || dishDeleteLoading.value || dishLoading.value) return
 
   selectedDeleteDish.value = dish
   dishDeleteError.value = ''
@@ -424,7 +425,7 @@ const restaurantMenuItems = computed<MenuItem[]>(() => [
     label: '編輯/刪除餐點',
     icon: 'pi pi-pencil',
     disabled: menuDisabled.value || dishesLoadFailed.value || !dishes.value.length,
-    command: () => openAllDishesDialog(true),
+    command: () => openAllDishesDialog('button'),
   },
 ])
 
@@ -447,7 +448,7 @@ watch(
     editVisible.value = false
     deleteVisible.value = false
     dishVisible.value = false
-    dishEditMode.value = false
+    dishListType.value = 'normal'
     dishDeleteVisible.value = false
     selectedDeleteDish.value = null
     selectedEditDishId.value = null
@@ -627,7 +628,7 @@ watch(
               variant="beige"
               type="button"
               label="查看全部餐點"
-              @click="openAllDishesDialog()"
+              @click="openAllDishesDialog('normal')"
             />
           </template>
 
@@ -677,48 +678,25 @@ watch(
 
     <p v-else class="empty-message">無法顯示餐廳資料</p>
 
-    <AppDialog
+    <!-- 全部餐點與餐點管理 -->
+    <AppManageListDialog
       v-if="restaurant"
       v-model:visible="showAllDishes"
-      type="content"
-      :title="dishEditMode ? '編輯/刪除餐點' : '全部餐點'"
-      :submit-label="dishEditMode ? '完成' : '關閉'"
+      :title="dishListType === 'button' ? '編輯/刪除餐點' : '全部餐點'"
+      :description="`${restaurant.restaurantName}・共 ${dishes.length} 道餐點`"
+      :items="dishes"
+      :item-key="(dish: DishResponse) => dish.dishId"
+      :item-label="(dish: DishResponse) => dish.dishName"
+      empty-message="尚未新增餐點"
+      :type="dishListType"
+      :disabled="dishLoading || dishDeleteLoading"
+      @edit="openDishDialog('update', $event)"
+      @delete="openDeleteDishDialog"
     >
-      <div class="dish-dialog-content">
-        <p class="section-caption">
-          {{ restaurant.restaurantName }}・共 {{ dishes.length }} 道餐點
-        </p>
-        <p v-if="!dishes.length" class="empty-message">尚未新增餐點</p>
-        <ul v-else class="dish-list">
-          <li v-for="dish in dishes" :key="dish.dishId" class="dish-item">
-            <span class="dish-name">{{ dish.dishName }}</span>
-            <div class="dish-item-actions">
-              <span class="dish-price"><small>NT$</small> {{ dish.price }}</span>
-              <template v-if="dishEditMode">
-                <button
-                  type="button"
-                  class="dish-edit-button"
-                  :aria-label="`修改${dish.dishName}`"
-                  :disabled="dishLoading || dishDeleteLoading"
-                  @click="openDishDialog('update', dish)"
-                >
-                  <Icon icon="lucide:pencil" width="20" height="20" aria-hidden="true" />
-                </button>
-                <button
-                  type="button"
-                  class="dish-delete-button"
-                  :aria-label="`刪除${dish.dishName}`"
-                  :disabled="dishLoading || dishDeleteLoading"
-                  @click="openDeleteDishDialog(dish)"
-                >
-                  <Icon icon="lucide:trash-2" width="20" height="20" aria-hidden="true" />
-                </button>
-              </template>
-            </div>
-          </li>
-        </ul>
-      </div>
-    </AppDialog>
+      <template #extra="{ item }">
+        <span class="dish-price"><small>NT$</small> {{ item.price }}</span>
+      </template>
+    </AppManageListDialog>
 
     <!-- 修改餐廳 -->
     <RestaurantFormDialog
@@ -791,21 +769,11 @@ watch(
 </template>
 
 <style scoped>
-.restaurant-detail-page,
-.dish-dialog-content {
-  --detail-ink: var(--deep-brown-color, #3e3028);
-  --detail-muted: var(--brown-color, #776458);
-  --detail-paper: var(--light-beige-color, #fffdf8);
-  --detail-tint: var(--deep-beige-color, #f3ebdf);
-  --detail-line: var(--deep-beige-hover-color, #ded2c2);
-
-  color: var(--detail-ink);
+.restaurant-detail-page {
+  color: var(--deep-brown-color);
   font-size: var(--font-size-body);
   font-weight: var(--font-weight-semibold);
   box-sizing: border-box;
-}
-
-.restaurant-detail-page {
   max-width: 1200px;
   margin: 0 auto;
   padding: 32px 24px;
@@ -824,9 +792,9 @@ watch(
 
 .restaurant-detail {
   padding: clamp(20px, 4vw, 44px);
-  border: 1px solid var(--detail-line);
+  border: 1px solid var(--deep-beige-hover-color);
   border-radius: 12px;
-  background: var(--detail-paper);
+  background: var(--light-beige-color);
 }
 
 /* 店名與分類 */
@@ -837,7 +805,7 @@ watch(
   gap: 20px;
   padding-bottom: 24px;
   margin-bottom: 28px;
-  border-bottom: 1px solid var(--detail-line);
+  border-bottom: 1px solid var(--deep-beige-hover-color);
 }
 
 .restaurant-actions {
@@ -854,10 +822,10 @@ watch(
 .restaurant-category {
   display: inline-block;
   padding: 4px 11px;
-  border: 1px solid var(--detail-line);
+  border: 1px solid var(--deep-beige-hover-color);
   border-radius: 3px;
-  background: var(--detail-tint);
-  color: var(--detail-muted);
+  background: var(--deep-beige-color);
+  color: var(--brown-color);
   font-size: var(--font-size-body);
   font-weight: var(--font-weight-semibold);
   letter-spacing: 0.08em;
@@ -877,7 +845,7 @@ watch(
   display: flex;
   align-items: flex-start;
   gap: 7px;
-  color: var(--detail-muted);
+  color: var(--brown-color);
   line-height: 1.65;
   overflow-wrap: anywhere;
 }
@@ -909,7 +877,7 @@ watch(
   min-width: 0;
   overflow: hidden;
   border-radius: 6px;
-  background: var(--detail-tint);
+  background: var(--deep-beige-color);
 }
 
 .restaurant-photo img {
@@ -929,7 +897,7 @@ watch(
   align-items: center;
   justify-content: center;
   gap: 12px;
-  color: var(--detail-muted);
+  color: var(--brown-color);
 }
 
 .restaurant-overview-content {
@@ -953,12 +921,12 @@ watch(
 }
 
 .section-title svg {
-  color: var(--detail-muted);
+  color: var(--brown-color);
 }
 
 .restaurant-note p {
   margin: 16px 0 0;
-  color: var(--detail-muted);
+  color: var(--brown-color);
   line-height: 1.95;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -971,7 +939,7 @@ watch(
   align-items: center;
   padding: 20px 18px;
   border-radius: 6px;
-  background: var(--detail-tint);
+  background: var(--deep-beige-color);
 }
 
 .record-label {
@@ -995,7 +963,7 @@ watch(
 .record-date {
   min-width: 0;
   padding-left: 16px;
-  border-left: 1px solid var(--detail-line);
+  border-left: 1px solid var(--deep-beige-hover-color);
 }
 
 .record-date-value {
@@ -1025,63 +993,14 @@ watch(
   justify-content: space-between;
   gap: 12px;
   padding-bottom: 13px;
-  border-bottom: 2px solid var(--detail-muted);
+  border-bottom: 2px solid var(--brown-color);
 }
 
 .section-caption {
   flex-shrink: 0;
   font-size: var(--font-size-body);
   font-weight: var(--font-weight-semibold);
-  color: var(--detail-muted);
-}
-
-/* 餐點管理 */
-.dish-item-actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-shrink: 0;
-}
-
-.dish-edit-button,
-.dish-delete-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border: 0;
-  border-radius: 4px;
-  background: transparent;
-  color: var(--detail-muted);
-  font: inherit;
-  cursor: pointer;
-  min-width: 32px;
-  min-height: 32px;
-  padding: 4px;
-}
-
-.dish-delete-button {
-  color: #b84747;
-}
-
-.dish-edit-button:hover:not(:disabled),
-.dish-delete-button:hover:not(:disabled) {
-  background: var(--detail-tint);
-}
-
-.dish-edit-button:disabled,
-.dish-delete-button:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.dish-dialog-content .dish-item {
-  align-items: center;
-  gap: 12px;
-}
-
-.dish-dialog-content {
-  max-height: 60vh;
-  overflow-y: auto;
+  color: var(--brown-color);
 }
 
 /* 日式菜單：品項與價格以留白分隔 */
@@ -1097,7 +1016,7 @@ watch(
   justify-content: space-between;
   gap: 18px;
   padding: 18px 4px;
-  border-bottom: 1px dashed var(--detail-line);
+  border-bottom: 1px dashed var(--deep-beige-hover-color);
 }
 
 .dish-name {
@@ -1108,6 +1027,7 @@ watch(
 
 .dish-price {
   flex-shrink: 0;
+  color: var(--deep-brown-color);
   font-size: var(--font-size-subtitle);
   font-weight: var(--font-weight-semibold);
   font-variant-numeric: tabular-nums;
@@ -1115,7 +1035,7 @@ watch(
 }
 
 .dish-price small {
-  color: var(--detail-muted);
+  color: var(--brown-color);
   font-size: var(--font-size-body);
   font-weight: var(--font-weight-semibold);
 }
@@ -1127,14 +1047,9 @@ watch(
   font-weight: var(--font-weight-semibold);
 }
 
-.dish-dialog-content .section-caption {
-  margin: 0 0 12px;
-  text-align: center;
-}
-
 .empty-message {
   padding: 8px 0;
-  color: var(--detail-muted);
+  color: var(--brown-color);
 }
 
 /* 店家資料：保留表格語意，移除密集外框 */
@@ -1149,7 +1064,7 @@ watch(
 .restaurant-table th,
 .restaurant-table td {
   padding: 15px 12px;
-  border-bottom: 1px solid var(--detail-line);
+  border-bottom: 1px solid var(--deep-beige-hover-color);
   line-height: 1.65;
   vertical-align: top;
   overflow-wrap: anywhere;
@@ -1157,8 +1072,8 @@ watch(
 
 .restaurant-table th {
   width: 31%;
-  color: var(--detail-muted);
-  background: var(--detail-tint);
+  color: var(--brown-color);
+  background: var(--deep-beige-color);
   font-weight: var(--font-weight-semibold);
 }
 
@@ -1188,10 +1103,6 @@ watch(
 }
 
 @media (max-width: 480px) {
-  .dish-dialog-content .dish-item-actions {
-    gap: 2px;
-  }
-
   .restaurant-detail-page {
     padding: 12px;
   }
