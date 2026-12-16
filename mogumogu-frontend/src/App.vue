@@ -70,7 +70,7 @@ onUnmounted(() => {
     <AppLoading
       :active="true"
       title="正在啟動後端，請稍候..."
-      description="首次啟動約需 3～5 分鐘，完成後將自動進入網站，請勿重新整理頁面。"
+      description="首次啟動約需 3～5 分鐘，完成後將自動進入網站"
     />
   </div>
 
