@@ -51,12 +51,12 @@ MoguMogu Pick 是一個餐廳管理與隨機抽選網站，主要用於解決日
 
 ## 專案畫面
 
-<img width="800" align="top" src="https://github.com/user-attachments/assets/98f79141-44fa-4a1d-aa93-ac98cb35724b" /><br><br>
-<img width="800" align="top" src="https://github.com/user-attachments/assets/b7c27469-da06-4f01-900a-ba1a80e5c5c1" /><br><br>
-<img width="800" align="top" src="https://github.com/user-attachments/assets/14fb2616-d5e8-4f77-a561-eec31608bec5" /><br><br>
-<img width="800" align="top" src="https://github.com/user-attachments/assets/8572d2ba-0774-4ef7-9653-74ab8ffec048" /><br><br>
-<img width="800" align="top" src="https://github.com/user-attachments/assets/48290ee2-f0c0-4324-ae53-efb3dbd063df" /><br><br>
-<img width="800" align="top" src="https://github.com/user-attachments/assets/23f8947f-e730-4f6d-a069-a2a680794d8e" /><br><br>
-<img width="800" align="top" src="https://github.com/user-attachments/assets/50fa2e7e-44ff-4027-aff4-e3d072dab6bd" />
+<img width="800" align="top" src="https://github.com/user-attachments/assets/586bd859-a683-431a-9321-087d85b4eea5" /><br><br>
+<img width="800" align="top" src="https://github.com/user-attachments/assets/e957b4ee-96ab-4602-90b3-b13eb631ce45" /><br><br>
+<img width="800" align="top" src="https://github.com/user-attachments/assets/3a167e3a-be1f-4589-9eef-b95947436463" /><br><br>
+<img width="800" align="top" src="https://github.com/user-attachments/assets/33d35ff6-ac45-4255-b012-cde333806169" /><br><br>
+<img width="800" align="top" src="https://github.com/user-attachments/assets/d308bd63-2baa-4da7-b6e3-df5289bc5076" /><br><br>
+<img width="800" align="top" src="https://github.com/user-attachments/assets/dd899c9e-d974-4145-b8cd-2c7735ba9550" /><br><br>
+<img width="800" align="top" src="https://github.com/user-attachments/assets/5beb65b2-cf28-4372-9c7d-41518dda6660" />
 
 ---
