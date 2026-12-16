@@ -3,8 +3,11 @@ import api from '@/api/axios'
 export const healthApi = {
   /** 健康檢查 */
   checkHealth() {
-    return api.get('/actuator/health', {
+    const config = {
       timeout: 3000,
-    })
+      skipGlobalError: true,
+    }
+
+    return api.get<{ status: string }>('/actuator/health', config)
   },
 }

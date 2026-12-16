@@ -6,7 +6,7 @@
 ![TypeScript](https://img.shields.io/badge/TypeScript-6.0-3178C6?logo=typescript)
 ![Vite](https://img.shields.io/badge/Vite-8.2.2-646CFF?logo=vite)
 ![PrimeVue](https://img.shields.io/badge/PrimeVue-4.5.5-10B981)
-![Version](https://img.shields.io/badge/Version-v2.0.0-blue)
+![Version](https://img.shields.io/badge/Version-v1.0.0-blue)
 
 ## 頁面與功能
 
