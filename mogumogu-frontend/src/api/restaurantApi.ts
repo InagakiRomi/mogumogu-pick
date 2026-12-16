@@ -32,6 +32,13 @@ export const restaurantApi = {
     return response.data
   },
 
+  /** 依餐廳ID取得餐廳資料 */
+  async getRestaurantById(restaurantId: number) {
+    const response = await api.get<RestaurantResponse>(`/restaurants/${restaurantId}`)
+
+    return response.data
+  },
+
   /** 新增餐廳 */
   async createRestaurant(request: RestaurantCreateRequest) {
     const response = await api.post<RestaurantResponse>('/restaurants', request)

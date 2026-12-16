@@ -64,11 +64,11 @@ const restaurantMenuItems = computed<MenuItem[]>(() => [
 
 /** 餐廳排序選項 */
 const sortOptions = [
-  { label: '自訂排序', value: 'displayOrderId,asc' },
+  { label: '最新新增', value: 'createdAt,desc' },
+  { label: '最早建立', value: 'createdAt,asc' },
   { label: '選擇次數最多', value: 'selectedCount,desc' },
   { label: '選擇次數最少', value: 'selectedCount,asc' },
   { label: '近期選擇', value: 'lastSelectedAt,desc' },
-  { label: '最新新增', value: 'createdAt,desc' },
 ]
 
 /** 搜尋條件 */
@@ -119,6 +119,16 @@ const cards = computed(() =>
     },
   })),
 )
+
+/** 前往餐廳詳細頁面 */
+function handleRestaurantDetail(item: { id: number | string }) {
+  router.push({
+    name: 'restaurant-detail',
+    params: {
+      restaurantId: item.id,
+    },
+  })
+}
 
 /** 開啟新增餐廳視窗 */
 function openAddRestaurantDialog() {
@@ -181,7 +191,7 @@ function defaultFilters(): SearchFilters {
   return {
     keyword: '',
     categories: [],
-    sort: 'displayOrderId,asc',
+    sort: 'createdAt,desc',
   }
 }
 
@@ -328,7 +338,7 @@ onMounted(async () => {
         />
       </template>
 
-      <AppCardList :items="cards" action-label="詳細內容" />
+      <AppCardList :items="cards" action-label="詳細內容" @item-action="handleRestaurantDetail" />
     </AppList>
 
     <!-- 新增餐廳 -->

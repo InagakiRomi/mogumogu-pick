@@ -5,7 +5,7 @@ import Dialog from 'primevue/dialog'
 import AppButton from './AppButton.vue'
 
 // form版型供AppFormDialog共用；頁面請使用AppFormDialog處理表單。
-type DialogType = 'form' | 'confirm' | 'success' | 'error' | 'warning' | 'info'
+type DialogType = 'content' | 'form' | 'confirm' | 'success' | 'error' | 'warning' | 'info'
 type ButtonVariant = 'brown' | 'green' | 'pink' | 'purple'
 
 const props = withDefaults(
@@ -35,6 +35,7 @@ const visible = defineModel<boolean>('visible', { required: true })
 const emit = defineEmits<{ submit: [] }>()
 
 const titles: Record<DialogType, string> = {
+  content: '詳細資料',
   form: '表單',
   confirm: '確認操作',
   success: '操作成功',
@@ -44,6 +45,7 @@ const titles: Record<DialogType, string> = {
 }
 
 const icons: Record<DialogType, string> = {
+  content: '',
   form: '',
   confirm: 'lucide:circle-help',
   success: 'lucide:check',
@@ -53,6 +55,7 @@ const icons: Record<DialogType, string> = {
 }
 
 const variants: Record<DialogType, ButtonVariant> = {
+  content: 'brown',
   form: 'brown',
   confirm: 'brown',
   success: 'green',
@@ -61,6 +64,7 @@ const variants: Record<DialogType, ButtonVariant> = {
   info: 'purple',
 }
 
+const isContent = computed(() => props.type === 'content')
 const isForm = computed(() => props.type === 'form')
 const isAction = computed(() => isForm.value || props.type === 'confirm')
 const dialogTitle = computed(() => props.title ?? titles[props.type])
@@ -84,6 +88,7 @@ function handleSubmit() {
   <Dialog
     v-model:visible="visible"
     modal
+    :block-scroll="isContent"
     :show-header="false"
     :closable="false"
     :draggable="false"
@@ -91,7 +96,7 @@ function handleSubmit() {
     :dismissable-mask="false"
     :aria-label="dialogTitle"
     :style="{
-      width: isAction ? 'min(440px, calc(100vw - 32px))' : 'min(380px, calc(100vw - 32px))',
+      width: isContent ? 'min(560px, calc(100vw - 32px))' : isAction ? 'min(440px, calc(100vw - 32px))' : 'min(380px, calc(100vw - 32px))',
     }"
     :pt="{
       root: {
@@ -164,6 +169,37 @@ function handleSubmit() {
 .app-dialog--form {
   padding-top: 30px;
   text-align: left;
+}
+
+/* 詳細資料版型：只捲動內容，標題與關閉按鈕保留在視窗內 */
+.app-dialog--content {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  text-align: left;
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-semibold);
+}
+
+.app-dialog--content .dialog-fields {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+}
+
+.app-dialog--content .dialog-title,
+.app-dialog--content .dialog-message,
+.app-dialog--content .dialog-error,
+.app-dialog--content .dialog-actions {
+  flex-shrink: 0;
+  font-weight: var(--font-weight-semibold);
+}
+
+.app-dialog--content .dialog-actions :deep(.p-button),
+.app-dialog--content .dialog-actions :deep(.p-button-label) {
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-semibold);
 }
 
 .app-dialog--error {
