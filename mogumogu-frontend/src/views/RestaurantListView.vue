@@ -12,6 +12,7 @@ import AppManageListDialog from '@/components/common/AppManageListDialog.vue'
 import AppFormDialog from '@/components/common/AppFormDialog.vue'
 import RestaurantFormDialog from '@/components/restaurant/RestaurantFormDialog.vue'
 import { useErrorDialog, isGlobalError } from '@/composables/useErrorDialog'
+import { useRestaurantCategories } from '@/composables/useRestaurantCategories'
 import { restaurantCategoryApi } from '@/api/restaurantCategoryApi'
 import { restaurantApi } from '@/api/restaurantApi'
 import { useAuthStore } from '@/stores/authStore'
@@ -34,12 +35,13 @@ const router = useRouter()
 // 錯誤視窗
 const { errorVisible, errorMessage, showError } = useErrorDialog()
 
-/** 餐廳分類資料 */
-const restaurantCategories = ref<RestaurantCategoryResponse[]>([])
-
-/** 餐廳分類載入狀態 */
-const categoriesLoading = ref(false)
-const categoriesLoadFailed = ref(false)
+/** 共用餐廳分類資料 */
+const {
+  restaurantCategories,
+  categoriesLoading,
+  categoriesLoadFailed,
+  loadRestaurantCategories,
+} = useRestaurantCategories(showError)
 
 /** 餐廳清單 */
 const restaurants = ref<RestaurantResponse[]>([])
@@ -466,41 +468,6 @@ function defaultFilters(): SearchFilters {
 function getCategoryName(categoryId: number | null): string {
   if (categoryId === null) return '未分類'
   return categoryNames.value.get(categoryId) ?? '未知分類'
-}
-
-/** 取得餐廳分類 */
-async function loadRestaurantCategories(failureMessage = '取得餐廳分類失敗，請稍後再試') {
-  const groupId = authStore.accessGroupId
-
-  if (groupId == null) {
-    categoriesLoadFailed.value = true
-    showError('無法取得群組資料')
-    return
-  }
-
-  const currentRoute = router.currentRoute.value
-  categoriesLoading.value = true
-
-  try {
-    // 呼叫餐廳分類 API
-    const response = await restaurantCategoryApi.getRestaurantCategories(groupId)
-    if (router.currentRoute.value !== currentRoute || authStore.accessGroupId !== groupId) return
-
-    restaurantCategories.value = response
-    categoriesLoadFailed.value = false
-  } catch (error) {
-    // 離開目前頁面後不顯示錯誤
-    if (router.currentRoute.value !== currentRoute || authStore.accessGroupId !== groupId) return
-
-    categoriesLoadFailed.value = true
-
-    // 已由Axios全域處理的錯誤
-    if (isGlobalError(error)) return
-
-    showError(failureMessage)
-  } finally {
-    categoriesLoading.value = false
-  }
 }
 
 /** 取得餐廳清單 */

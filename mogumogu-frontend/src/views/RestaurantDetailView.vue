@@ -11,6 +11,7 @@ import AppDialog from '@/components/common/AppDialog.vue'
 import AppManageListDialog from '@/components/common/AppManageListDialog.vue'
 import AppFormDialog from '@/components/common/AppFormDialog.vue'
 import RestaurantFormDialog from '@/components/restaurant/RestaurantFormDialog.vue'
+import RestaurantSummary from '@/components/restaurant/RestaurantSummary.vue'
 import { useErrorDialog, isGlobalError } from '@/composables/useErrorDialog'
 import { restaurantApi } from '@/api/restaurantApi'
 import { dishApi } from '@/api/dishApi'
@@ -529,16 +530,8 @@ watch(
     <p v-if="loading" class="empty-message">餐廳資料載入中...</p>
 
     <article v-else-if="restaurant" class="restaurant-detail">
-      <header class="restaurant-header">
-        <div class="restaurant-heading">
-          <span class="restaurant-category">{{ categoryName }}</span>
-          <h1>{{ restaurant.restaurantName }}</h1>
-          <div class="restaurant-address">
-            <Icon icon="lucide:map-pin" aria-hidden="true" />
-            <span>{{ restaurant.address?.trim() || '尚未填寫地址' }}</span>
-          </div>
-        </div>
-        <div class="restaurant-actions">
+      <RestaurantSummary :restaurant="restaurant" :category-name="categoryName">
+        <template #actions>
           <AppButton
             type="button"
             appearance="icon-square"
@@ -549,52 +542,8 @@ watch(
             <Icon icon="lucide:arrow-left" width="28" height="28" />
           </AppButton>
           <AppIconMenu :items="restaurantMenuItems" />
-        </div>
-      </header>
-
-      <!-- 餐廳照片與個人紀錄 -->
-      <div class="restaurant-overview">
-        <div class="restaurant-photo">
-          <img
-            v-if="restaurant.imageUrl"
-            :src="restaurant.imageUrl"
-            :alt="restaurant.restaurantName"
-          />
-          <div v-else class="restaurant-placeholder">
-            <Icon icon="lucide:utensils" width="40" height="40" aria-hidden="true" />
-            <span>尚未上傳照片</span>
-          </div>
-        </div>
-
-        <div class="restaurant-overview-content">
-          <section class="restaurant-note" aria-labelledby="note-title">
-            <h2 id="note-title" class="section-title">
-              <Icon icon="lucide:notebook-pen" aria-hidden="true" />
-              餐廳備註
-            </h2>
-            <p>{{ restaurant.note?.trim() || '尚未填寫備註' }}</p>
-          </section>
-
-          <section class="restaurant-record" aria-label="選擇紀錄">
-            <div class="record-count">
-              <div class="record-label">
-                <Icon icon="lucide:shuffle" aria-hidden="true" />
-                選擇次數
-              </div>
-              <div class="record-number">{{ restaurant.selectedCount }} <span>次</span></div>
-            </div>
-            <div class="record-date">
-              <div class="record-label">
-                <Icon icon="lucide:clock" aria-hidden="true" />
-                上次選擇
-              </div>
-              <span class="record-date-value">
-                {{ formatDateTime(restaurant.lastSelectedAt, '尚未選擇') }}
-              </span>
-            </div>
-          </section>
-        </div>
-      </div>
+        </template>
+      </RestaurantSummary>
 
       <div class="restaurant-content">
         <!-- 餐點清單 -->
@@ -797,118 +746,6 @@ watch(
   background: var(--light-beige-color);
 }
 
-/* 店名與分類 */
-.restaurant-header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 20px;
-  padding-bottom: 24px;
-  margin-bottom: 28px;
-  border-bottom: 1px solid var(--deep-beige-hover-color);
-}
-
-.restaurant-actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-shrink: 0;
-}
-
-.restaurant-heading {
-  min-width: 0;
-}
-
-.restaurant-category {
-  display: inline-block;
-  padding: 4px 11px;
-  border: 1px solid var(--deep-beige-hover-color);
-  border-radius: 3px;
-  background: var(--deep-beige-color);
-  color: var(--brown-color);
-  font-size: var(--font-size-body);
-  font-weight: var(--font-weight-semibold);
-  letter-spacing: 0.08em;
-}
-
-.restaurant-heading h1 {
-  margin: 12px 0 10px;
-  font-size: var(--font-size-title);
-  font-weight: var(--font-weight-semibold);
-  letter-spacing: 0.045em;
-  line-height: 1.35;
-  overflow-wrap: anywhere;
-}
-
-.restaurant-address,
-.record-label {
-  display: flex;
-  align-items: flex-start;
-  gap: 7px;
-  color: var(--brown-color);
-  line-height: 1.65;
-  overflow-wrap: anywhere;
-}
-
-.restaurant-address svg,
-.record-label svg,
-.section-title svg {
-  width: 1.1em;
-  height: 1.1em;
-  flex-shrink: 0;
-}
-
-.restaurant-address svg,
-.record-label svg {
-  margin-top: 0.25em;
-}
-
-/* 主照片與筆記 */
-.restaurant-overview {
-  display: grid;
-  grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
-  align-items: stretch;
-  gap: clamp(20px, 3vw, 36px);
-}
-
-.restaurant-photo {
-  position: relative;
-  aspect-ratio: 4 / 3;
-  min-width: 0;
-  overflow: hidden;
-  border-radius: 6px;
-  background: var(--deep-beige-color);
-}
-
-.restaurant-photo img {
-  position: absolute;
-  inset: 0;
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.restaurant-placeholder {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  color: var(--brown-color);
-}
-
-.restaurant-overview-content {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 26px;
-  min-width: 0;
-  padding: 6px 0;
-}
-
 .section-title {
   display: flex;
   align-items: center;
@@ -924,54 +761,10 @@ watch(
   color: var(--brown-color);
 }
 
-.restaurant-note p {
-  margin: 16px 0 0;
-  color: var(--brown-color);
-  line-height: 1.95;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-
-/* 個人選擇紀錄 */
-.restaurant-record {
-  display: grid;
-  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
-  align-items: center;
-  padding: 20px 18px;
-  border-radius: 6px;
-  background: var(--deep-beige-color);
-}
-
-.record-label {
-  font-size: var(--font-size-subtitle);
-  font-weight: var(--font-weight-semibold);
-}
-
-.record-number {
-  margin-top: 8px;
-  font-size: var(--font-size-title);
-  line-height: 1.15;
-  font-weight: var(--font-weight-semibold);
-  font-variant-numeric: tabular-nums;
-}
-
-.record-number span {
-  font-size: var(--font-size-body);
-  font-weight: var(--font-weight-semibold);
-}
-
-.record-date {
-  min-width: 0;
-  padding-left: 16px;
-  border-left: 1px solid var(--deep-beige-hover-color);
-}
-
-.record-date-value {
-  display: block;
-  margin-top: 10px;
-  font-size: var(--font-size-body);
-  line-height: 1.65;
-  overflow-wrap: anywhere;
+.section-title svg {
+  width: 1.1em;
+  height: 1.1em;
+  flex-shrink: 0;
 }
 
 /* 下方餐點與店家資訊 */
@@ -1083,22 +876,13 @@ watch(
 
 /* 平板與手機 */
 @media (max-width: 820px) {
-  .restaurant-overview,
   .restaurant-content {
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  .restaurant-photo {
-    aspect-ratio: 16 / 10;
   }
 
   .restaurant-content {
     gap: 32px;
     margin-top: 30px;
-  }
-
-  .restaurant-overview-content {
-    padding: 0;
   }
 }
 
@@ -1109,20 +893,6 @@ watch(
 
   .restaurant-detail {
     padding: 18px 16px;
-  }
-
-  .restaurant-header {
-    margin-bottom: 20px;
-    padding-bottom: 18px;
-  }
-
-  .restaurant-record {
-    padding: 16px 12px;
-    gap: 8px;
-  }
-
-  .record-date {
-    padding-left: 10px;
   }
 
   .restaurant-table th,

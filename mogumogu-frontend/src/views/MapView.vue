@@ -32,7 +32,8 @@ const map = shallowRef<L.Map | null>(null)
 
 let restaurantMarkers: L.LayerGroup | null = null
 let searchCircle: L.Circle | null = null
-const searchRadius = ref<number | ''>(50)
+const searchRadius = ref<number | ''>(100)
+
 const radiusOptions = [100, 150, 200, 250, 300].map((value) => ({
   label: String(value),
   value,
