@@ -29,6 +29,12 @@ const router = createRouter({
       meta: { requiresAuth: true },
     },
     {
+      path: '/restaurants/:restaurantId',
+      name: 'restaurant-detail',
+      component: () => import('@/views/RestaurantDetailView.vue'),
+      meta: { requiresAuth: true },
+    },
+    {
       path: '/restaurant-random',
       name: 'restaurant-random',
       component: () => import('@/views/RestaurantRandomView.vue'),
@@ -38,6 +44,12 @@ const router = createRouter({
       path: '/map',
       name: 'map',
       component: () => import('@/views/MapView.vue'),
+      meta: { requiresAuth: true },
+    },
+    {
+      path: '/restaurant-selection',
+      name: 'restaurant-selection',
+      component: () => import('@/views/RestaurantSelectionView.vue'),
       meta: { requiresAuth: true },
     },
     {

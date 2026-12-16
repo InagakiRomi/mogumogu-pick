@@ -106,6 +106,13 @@ public class DishService {
             dish.setPrice(price);
         }
 
+        // 修改餐點排序
+        Integer displayOrderId = dishUpdateRequest.displayOrderId();
+
+        if (displayOrderId != null) {
+            dish.setDisplayOrderId(displayOrderId);
+        }
+
         // 儲存新的餐點資料
         DishEntity saved = dishRepository.save(dish);
 

@@ -32,8 +32,9 @@ const map = shallowRef<L.Map | null>(null)
 
 let restaurantMarkers: L.LayerGroup | null = null
 let searchCircle: L.Circle | null = null
-const searchRadius = ref<number | ''>(50)
-const radiusOptions = [50, 100, 150, 200].map((value) => ({
+const searchRadius = ref<number | ''>(100)
+
+const radiusOptions = [100, 150, 200, 250, 300].map((value) => ({
   label: String(value),
   value,
 }))
@@ -186,11 +187,13 @@ async function initializeMap() {
     if (!mapContainer.value) return
 
     searchZoom = defaultZoom
-    map.value = L.map(mapContainer.value).setView(searchCenter, searchZoom)
+    map.value = L.map(mapContainer.value, {
+      maxBoundsViscosity: 1.0,
+    }).setView(searchCenter, searchZoom)
 
     // 加入 OpenStreetMap 底圖
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      minZoom: 7,
+      minZoom: 6,
       maxZoom: 19,
       attribution: '&copy; OpenStreetMap contributors',
     }).addTo(map.value)
@@ -212,7 +215,7 @@ async function initializeMap() {
     const geoJson = topojson.feature(topology, topology.objects[objectName])
 
     // 顯示縣市輪廓
-    L.geoJSON(geoJson, {
+    const taiwanLayer = L.geoJSON(geoJson, {
       style: {
         color: 'var(--brown-color)',
         weight: 1,
@@ -221,6 +224,16 @@ async function initializeMap() {
         dashArray: '5, 5',
       },
     }).addTo(map.value)
+
+    // 限制地圖移動範圍
+    const taiwanBounds = taiwanLayer.getBounds()
+    map.value.setMaxBounds(taiwanBounds.pad(0.5))
+
+    // 定位超出台灣範圍時，改用預設座標
+    if (!taiwanBounds.contains(searchCenter)) {
+      searchCenter = defaultCenter
+      map.value.setView(searchCenter, searchZoom)
+    }
 
     // 地圖初始化完成，等待使用者手動搜尋餐廳
     isMapReady.value = map.value !== null

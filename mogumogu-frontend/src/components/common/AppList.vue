@@ -8,6 +8,8 @@ import AppIconMenu from '@/components/common/AppIconMenu.vue'
 withDefaults(
   defineProps<{
     title: string
+    /** 不使用公版容器外框與內距，供自訂版面使用 */
+    bare?: boolean
     headerActionLabel?: string
     /** 選單項目直接傳給 AppIconMenu，點擊行為由頁面透過 command 定義 */
     menuItems?: MenuItem[]
@@ -22,6 +24,7 @@ withDefaults(
     totalRecords?: number
   }>(),
   {
+    bare: false,
     loading: false,
     countUnit: '筆資料',
     emptyMessage: '找不到符合條件的資料',
@@ -38,31 +41,33 @@ const emit = defineEmits<{
 </script>
 
 <template>
-  <section class="app-list" :aria-label="title" :aria-busy="loading">
-    <header class="app-list-header">
-      <div class="app-list-heading">
-        <div class="app-list-heading-text">
-          <h2 class="app-list-title">{{ title }}</h2>
-          <p v-if="!loading" class="app-list-count">
-            目前顯示 {{ itemCount }} {{ countUnit }}<span v-if="totalRecords !== undefined">，共 {{ totalRecords }} {{ countUnit }}</span>
-          </p>
+  <section :class="{ 'app-list': !bare }" :aria-label="title" :aria-busy="loading">
+    <slot name="header">
+      <header class="app-list-header">
+        <div class="app-list-heading">
+          <div class="app-list-heading-text">
+            <h2 class="app-list-title">{{ title }}</h2>
+            <p v-if="!loading" class="app-list-count">
+              目前顯示 {{ itemCount }} {{ countUnit }}<span v-if="totalRecords !== undefined">，共 {{ totalRecords }} {{ countUnit }}</span>
+            </p>
+          </div>
+          <div
+            v-if="menuItems?.length || headerActionLabel || $slots['header-actions']"
+            class="app-list-header-actions"
+          >
+            <slot name="header-actions">
+              <AppIconMenu v-if="menuItems?.length" :items="menuItems" :icon="menuIcon" />
+              <AppButton
+                v-else-if="headerActionLabel"
+                :label="headerActionLabel"
+                type="button"
+                @click="emit('header-action')"
+              />
+            </slot>
+          </div>
         </div>
-        <div
-          v-if="menuItems?.length || headerActionLabel || $slots['header-actions']"
-          class="app-list-header-actions"
-        >
-          <slot name="header-actions">
-            <AppIconMenu v-if="menuItems?.length" :items="menuItems" :icon="menuIcon" />
-            <AppButton
-              v-else-if="headerActionLabel"
-              :label="headerActionLabel"
-              type="button"
-              @click="emit('header-action')"
-            />
-          </slot>
-        </div>
-      </div>
-    </header>
+      </header>
+    </slot>
 
     <div v-if="$slots.search" class="app-list-search">
       <slot name="search" />
@@ -70,7 +75,11 @@ const emit = defineEmits<{
 
     <!-- 載入中與無資料狀態 -->
     <div v-if="loading" class="app-list-state" role="status">{{ loadingMessage }}</div>
-    <div v-else-if="!itemCount" class="app-list-state" role="status">{{ emptyMessage }}</div>
+    <template v-else-if="!itemCount">
+      <slot name="empty">
+        <div class="app-list-state" role="status">{{ emptyMessage }}</div>
+      </slot>
+    </template>
 
     <!-- 自訂清單內容 -->
     <slot v-else />

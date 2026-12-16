@@ -111,9 +111,9 @@ public class RestaurantService {
         Integer displayOrderId = restaurantUpdateRequest.displayOrderId();
         Integer selectedCount = restaurantUpdateRequest.selectedCount();
         String restaurantName = restaurantUpdateRequest.restaurantName();
-        String address = restaurantUpdateRequest.address().trim();
-        String note = restaurantUpdateRequest.note().trim();
-        String imageUrl = restaurantUpdateRequest.imageUrl().trim();
+        String address = restaurantUpdateRequest.address();
+        String note = restaurantUpdateRequest.note();
+        String imageUrl = restaurantUpdateRequest.imageUrl();
         LocalDateTime lastSelectedAt = restaurantUpdateRequest.lastSelectedAt();
 
         // 尋找餐廳
@@ -153,17 +153,17 @@ public class RestaurantService {
 
         // 修改地址
         if (address != null && !address.isBlank()) {
-            restaurant.setAddress(address);
+            restaurant.setAddress(address.trim());
         }
 
         // 修改備註
         if (note != null && !note.isBlank()) {
-            restaurant.setNote(note);
+            restaurant.setNote(note.trim());
         }
 
         // 修改圖片URL
         if (imageUrl != null && !imageUrl.isBlank()) {
-            restaurant.setImageUrl(imageUrl);
+            restaurant.setImageUrl(imageUrl.trim());
         }
 
         // 修改最後選擇時間
