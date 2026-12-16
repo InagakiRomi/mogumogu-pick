@@ -76,19 +76,35 @@ const emit = defineEmits<{
   width: 100%;
   min-width: 0;
   font-size: var(--font-size-body);
-  --p-datatable-header-cell-background: var(--deep-beige-color);
-  --p-datatable-header-cell-color: var(--deep-brown-color);
-  --p-datatable-header-cell-border-color: var(--deep-beige-hover-color);
   border: 1px solid var(--deep-beige-hover-color);
   border-radius: 12px;
   overflow: hidden;
+
+  /* 表頭 */
+  --p-datatable-header-cell-background: var(--deep-beige-color);
+  --p-datatable-header-cell-color: var(--deep-brown-color);
+  --p-datatable-header-cell-border-color: var(--deep-beige-hover-color);
+
+  /* 表頭 Hover */
   --p-datatable-header-cell-hover-background: var(--deep-beige-hover-color);
+  --p-datatable-header-cell-hover-color: var(--deep-brown-color);
+
+  /* 表頭排序選取 */
   --p-datatable-header-cell-selected-background: var(--deep-beige-hover-color);
   --p-datatable-header-cell-selected-color: var(--deep-brown-color);
+
+  /* 排序圖示 */
+  --p-datatable-sort-icon-color: var(--deep-brown-color);
+  --p-datatable-sort-icon-hover-color: var(--deep-brown-color);
+
+  /* 資料列 */
   --p-datatable-row-background: transparent;
-  --p-datatable-row-hover-background: var(--deep-beige-color);
   --p-datatable-row-color: var(--brown-color);
   --p-datatable-body-cell-border-color: var(--deep-beige-hover-color);
+
+  /* 資料列 Hover */
+  --p-datatable-row-hover-background: var(--deep-beige-color);
+  --p-datatable-row-hover-color: var(--brown-color);
 }
 
 /* 表格容器 */

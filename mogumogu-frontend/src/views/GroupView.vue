@@ -51,6 +51,7 @@ const loading = ref(false)
 const isGroupAdmin = computed(() => authStore.accessRole === 'GROUP_ADMIN')
 
 /** 分頁狀態：與後端 Pageable 一樣從第 0 頁開始 */
+const PAGE_SIZE = 20
 const page = ref(0)
 const totalRecords = ref(0)
 let latestRequestId = 0
@@ -268,9 +269,14 @@ const memberSelectFields = computed(() => [
 /** 開啟群組成員選擇視窗 */
 async function openMemberSelectDialog(action: MemberAction) {
   if (
-    !isGroupAdmin.value || !group.value || groupLoading.value ||
-    memberSelectLoading.value || memberListLoading.value || transferAdminSuccessVisible.value
-  ) return
+    !isGroupAdmin.value ||
+    !group.value ||
+    groupLoading.value ||
+    memberSelectLoading.value ||
+    memberListLoading.value ||
+    transferAdminSuccessVisible.value
+  )
+    return
 
   const groupId = authStore.accessGroupId
   if (groupId == null) return
@@ -296,7 +302,8 @@ async function openMemberSelectDialog(action: MemberAction) {
         router.currentRoute.value !== currentRoute ||
         authStore.accessGroupId !== groupId ||
         !memberSelectVisible.value
-      ) return
+      )
+        return
 
       allMembers.push(...response.data)
       if (allMembers.length >= response.total || response.data.length === 0) break
@@ -317,9 +324,12 @@ async function openMemberSelectDialog(action: MemberAction) {
 /** 移除群組成員或移轉群組管理權 */
 async function handleMemberSelectSubmit() {
   if (
-    !isGroupAdmin.value || !memberSelectVisible.value ||
-    memberSelectLoading.value || memberListLoading.value
-  ) return
+    !isGroupAdmin.value ||
+    !memberSelectVisible.value ||
+    memberSelectLoading.value ||
+    memberListLoading.value
+  )
+    return
 
   const groupId = authStore.accessGroupId
   const currentUserId = authStore.accessUserId
@@ -351,7 +361,12 @@ async function handleMemberSelectSubmit() {
       await groupApi.leaveGroup(userId)
     }
 
-    if (router.currentRoute.value !== currentRoute || authStore.accessGroupId !== groupId || authStore.accessUserId !== currentUserId) return
+    if (
+      router.currentRoute.value !== currentRoute ||
+      authStore.accessGroupId !== groupId ||
+      authStore.accessUserId !== currentUserId
+    )
+      return
 
     memberSelectVisible.value = false
 
@@ -366,7 +381,12 @@ async function handleMemberSelectSubmit() {
     // 更新群組會員清單與人數，回到第一頁
     await loadGroupMembers(0)
   } catch (error) {
-    if (router.currentRoute.value !== currentRoute || authStore.accessGroupId !== groupId || authStore.accessUserId !== currentUserId) return
+    if (
+      router.currentRoute.value !== currentRoute ||
+      authStore.accessGroupId !== groupId ||
+      authStore.accessUserId !== currentUserId
+    )
+      return
     if (isGlobalError(error)) return
 
     if (isAxiosError(error)) {
@@ -400,7 +420,14 @@ const leaveSuccessVisible = ref(false)
 
 /** 開啟退出群組確認視窗 */
 function openLeaveDialog() {
-  if (groupLoading.value || !group.value || leaveLoading.value || leaveSuccessVisible.value || transferAdminSuccessVisible.value) return
+  if (
+    groupLoading.value ||
+    !group.value ||
+    leaveLoading.value ||
+    leaveSuccessVisible.value ||
+    transferAdminSuccessVisible.value
+  )
+    return
 
   leaveError.value = ''
   leaveVisible.value = true
@@ -477,16 +504,20 @@ const groupMenuItems = computed<MenuItem[]>(() => [
           label: '移除群組成員',
           icon: 'pi pi-user-minus',
           disabled:
-            groupLoading.value || !group.value ||
-            memberSelectLoading.value || memberListLoading.value,
+            groupLoading.value ||
+            !group.value ||
+            memberSelectLoading.value ||
+            memberListLoading.value,
           command: () => openMemberSelectDialog('remove'),
         },
         {
           label: '移轉群組管理權',
           icon: 'pi pi-shield',
           disabled:
-            groupLoading.value || !group.value ||
-            memberSelectLoading.value || memberListLoading.value,
+            groupLoading.value ||
+            !group.value ||
+            memberSelectLoading.value ||
+            memberListLoading.value,
           command: () => openMemberSelectDialog('transfer'),
         },
       ]
@@ -494,7 +525,12 @@ const groupMenuItems = computed<MenuItem[]>(() => [
   {
     label: '退出群組',
     icon: 'pi pi-sign-out',
-    disabled: groupLoading.value || !group.value || leaveLoading.value || leaveSuccessVisible.value || transferAdminSuccessVisible.value,
+    disabled:
+      groupLoading.value ||
+      !group.value ||
+      leaveLoading.value ||
+      leaveSuccessVisible.value ||
+      transferAdminSuccessVisible.value,
     command: openLeaveDialog,
   },
 ])
@@ -571,7 +607,7 @@ async function loadGroupMembers(targetPage = page.value) {
 
   try {
     // 呼叫群組會員清單 API
-    const response = await groupApi.getGroupMembers(groupId, targetPage)
+    const response = await groupApi.getGroupMembers(groupId, targetPage, PAGE_SIZE)
 
     // 避免較早的請求覆蓋新的結果
     if (requestId !== latestRequestId || router.currentRoute.value !== currentRoute) return
@@ -654,6 +690,7 @@ onMounted(async () => {
       count-unit="位會員"
       empty-message="目前尚無群組會員"
       :page="page"
+      :page-size="PAGE_SIZE"
       :total-records="totalRecords"
       @page-change="handlePageChange"
     >

@@ -47,6 +47,12 @@ const router = createRouter({
       meta: { requiresAuth: true },
     },
     {
+      path: '/restaurant-selection',
+      name: 'restaurant-selection',
+      component: () => import('@/views/RestaurantSelectionView.vue'),
+      meta: { requiresAuth: true },
+    },
+    {
       path: '/group',
       name: 'group',
       component: () => import('@/views/GroupView.vue'),

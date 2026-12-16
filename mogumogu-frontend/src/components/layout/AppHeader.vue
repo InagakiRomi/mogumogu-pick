@@ -16,6 +16,7 @@ const icons = {
   random: 'mdi:dice-multiple',
   map: 'mdi:map-marker',
   list: 'fa7-solid:bowl-food',
+  history: 'fa7-solid:clock-rotate-left',
   group: 'mdi:account-group',
   logout: 'mdi:logout',
 }
@@ -36,6 +37,11 @@ const mobileItems: MenuItem[] = [
     label: '餐廳清單',
     icon: icons.list,
     command: () => router.push({ name: 'restaurant-list' }),
+  },
+  {
+    label: '選擇歷史',
+    icon: icons.history,
+    command: () => router.push({ name: 'restaurant-selection' }),
   },
   {
     label: '我的群組',
@@ -70,7 +76,7 @@ const mobileItems: MenuItem[] = [
       class="header-menu lg:hidden align-self-center"
     >
       <template #item="{ item, props }">
-        <a v-ripple v-bind="props.action" class="flex align-items-center">
+        <a v-ripple v-bind="props.action" class="header-link flex align-items-center">
           <Icon v-if="item.icon" :icon="item.icon" class="header-icon mr-2" />
           <span>{{ item.label }}</span>
         </a>
@@ -118,6 +124,17 @@ const mobileItems: MenuItem[] = [
 
         <li>
           <RouterLink
+            :to="{ name: 'restaurant-selection' }"
+            v-ripple
+            class="flex px-6 p-3 h-full lg:px-3 lg:py-2 align-items-center header-link border-left-2 lg:border-bottom-2 lg:border-left-none border-transparent font-medium cursor-pointer transition-colors transition-duration-150 p-ripple"
+          >
+            <Icon :icon="icons.history" class="header-icon mr-2" />
+            <span>選擇歷史</span>
+          </RouterLink>
+        </li>
+
+        <li>
+          <RouterLink
             :to="{ name: 'group' }"
             v-ripple
             class="flex px-6 p-3 h-full lg:px-3 lg:py-2 align-items-center header-link border-left-2 lg:border-bottom-2 lg:border-left-none border-transparent font-medium cursor-pointer transition-colors transition-duration-150 p-ripple"
@@ -157,7 +174,7 @@ const mobileItems: MenuItem[] = [
 }
 
 .header-link {
-  color: var(--text-secondary-color);
+  color: var(--deep-brown-color);
 }
 
 .header-icon {
@@ -178,6 +195,19 @@ const mobileItems: MenuItem[] = [
     background: transparent;
     border: none;
     padding: 0;
+    color: var(--deep-brown-color);
+  }
+
+  /* 手機版文字、Icon、漢堡選單按鈕顏色 */
+  .header-menu :deep(.p-menubar-item-link),
+  .header-menu :deep(.header-link),
+  .header-menu :deep(.header-link span),
+  .header-menu :deep(.header-icon),
+  .header-menu :deep(.p-menubar-button),
+  .header-menu :deep(.p-menubar-button:hover),
+  .header-menu :deep(.p-menubar-button:focus-visible),
+  .header-menu :deep(.p-menubar-button svg) {
+    color: var(--deep-brown-color) !important;
   }
 
   /* 手機版下拉選單 */
@@ -193,7 +223,6 @@ const mobileItems: MenuItem[] = [
 
   /* 手機版選單項目 */
   .header-menu :deep(.p-menubar-item-link) {
-    color: var(--text-secondary-color);
     padding: 16px 24px;
     border-left: 2px solid transparent;
   }
