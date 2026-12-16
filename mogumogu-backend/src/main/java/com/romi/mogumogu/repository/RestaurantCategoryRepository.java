@@ -12,6 +12,9 @@ public interface RestaurantCategoryRepository extends JpaRepository<RestaurantCa
     /** 依id取得分類 */
     Page<RestaurantCategoryEntity> findByGroupId(Integer groupId, Pageable pageable);
 
+    /** 檢查群組內是否存在指定分類 */
+    boolean existsByGroupIdAndCategoryId(Integer groupId, Integer categoryId);
+
     /** 檢查同群組內是否有重複分類名稱 */
     boolean existsByGroupIdAndCategoryName(Integer groupId, String categoryName);
 

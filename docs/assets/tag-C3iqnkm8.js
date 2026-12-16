@@ -1,4 +1,4 @@
-import{At as e,Ht as t,Ot as n,Wt as r,ct as i,jt as a,kt as o,on as s,qt as c,w as l,y as u,zt as d}from"./index-FWmZCgio.js";var f=l.extend({name:`tag`,style:`
+import{At as e,Ht as t,Ot as n,Wt as r,ct as i,jt as a,kt as o,on as s,qt as c,w as l,y as u,zt as d}from"./index-BGMWyeU7.js";var f=l.extend({name:`tag`,style:`
     .p-tag {
         display: inline-flex;
         align-items: center;

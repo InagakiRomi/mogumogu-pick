@@ -199,7 +199,8 @@ async function initializeMap() {
     }).addTo(map.value)
 
     // 讀取 TopoJSON
-    const { data: topology } = await axios.get('/geojson/taiwan-country.topo.json')
+    const Base = import.meta.env.BASE_URL
+    const { data: topology } = await axios.get(`${Base}geojson/taiwan-country.topo.json`)
 
     if (!map.value) return
 

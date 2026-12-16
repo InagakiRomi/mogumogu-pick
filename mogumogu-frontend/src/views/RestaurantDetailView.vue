@@ -15,15 +15,16 @@ import RestaurantSummary from '@/components/restaurant/RestaurantSummary.vue'
 import { useErrorDialog, isGlobalError } from '@/composables/useErrorDialog'
 import { restaurantApi } from '@/api/restaurantApi'
 import { dishApi } from '@/api/dishApi'
-import { restaurantCategoryApi } from '@/api/restaurantCategoryApi'
+import { useRestaurantCategories } from '@/composables/useRestaurantCategories'
+import { useAuthStore } from '@/stores/authStore'
 import type { RestaurantCreateRequest, RestaurantResponse } from '@/types/restaurantType'
 import type { DishResponse } from '@/types/dishType'
-import type { RestaurantCategoryResponse } from '@/types/restaurantCategoryType'
 import { formatDateTime } from '@/utils/dateUtils'
 
 // 變數與狀態
 const route = useRoute()
 const router = useRouter()
+const authStore = useAuthStore()
 
 // 錯誤視窗
 const { errorVisible, errorMessage, showError } = useErrorDialog()
@@ -31,8 +32,9 @@ const { errorVisible, errorMessage, showError } = useErrorDialog()
 /** 餐廳資料 */
 const restaurant = ref<RestaurantResponse | null>(null)
 
-/** 餐廳分類資料 */
-const restaurantCategories = ref<RestaurantCategoryResponse[]>([])
+/** 共用餐廳分類資料 */
+const { restaurantCategories, categoriesLoading, categoriesLoadFailed, loadRestaurantCategories } =
+  useRestaurantCategories(showError)
 
 /** 載入狀態 */
 const loading = ref(false)
@@ -406,7 +408,11 @@ const restaurantMenuItems = computed<MenuItem[]>(() => [
   {
     label: '修改餐廳',
     icon: 'pi pi-pencil',
-    disabled: menuDisabled.value || !restaurantCategories.value.length,
+    disabled:
+      menuDisabled.value ||
+      categoriesLoading.value ||
+      categoriesLoadFailed.value ||
+      !restaurantCategories.value.length,
     command: openEditRestaurantDialog,
   },
   {
@@ -473,12 +479,14 @@ watch(
 
       restaurant.value = response
 
-      // 取得餐廳所屬群組的分類資料
+      // 透過共用 composable 取得目前群組的餐廳分類
       try {
-        const categories = await restaurantCategoryApi.getRestaurantCategories(response.groupId)
-        if (!active) return
-
-        restaurantCategories.value = categories
+        if (response.groupId === authStore.accessGroupId) {
+          await loadRestaurantCategories()
+          if (!active) return
+        } else {
+          showError('餐廳所屬群組與目前群組不一致，無法取得分類資料')
+        }
       } catch (error) {
         if (!active || isGlobalError(error)) return
 

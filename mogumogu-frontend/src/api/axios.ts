@@ -5,9 +5,18 @@ const api = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL,
 })
 
+// 不需要 JWT 驗證的 API
+const publicApis = ['/auth/login', '/auth/register', '/actuator/health']
+
 // 請求攔截器
 api.interceptors.request.use((config) => {
   const authStore = useAuthStore()
+
+  // 公開 API 不附帶 JWT
+  if (publicApis.includes(config.url ?? '')) {
+    config.headers.delete('Authorization')
+    return config
+  }
 
   // 加入 Access Token
   if (authStore.accessToken) {

@@ -15,6 +15,7 @@ import com.romi.mogumogu.dto.restaurant.RestaurantResponse;
 import com.romi.mogumogu.dto.restaurant.RestaurantUpdateRequest;
 import com.romi.mogumogu.entity.RestaurantEntity;
 import com.romi.mogumogu.helper.UserHelper;
+import com.romi.mogumogu.repository.RestaurantCategoryRepository;
 import com.romi.mogumogu.repository.RestaurantRepository;
 import com.romi.mogumogu.specification.RestaurantSpecification;
 
@@ -24,6 +25,7 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class RestaurantService {
     private final RestaurantRepository restaurantRepository;
+    private final RestaurantCategoryRepository restaurantCategoryRepository;
     private final DishService dishService;
     private final RestaurantSelectionService restaurantSelectionService;
     private final UserHelper userHelper;
@@ -118,7 +120,7 @@ public class RestaurantService {
 
         // 尋找餐廳
         RestaurantEntity restaurant = getRestaurant(restaurantId);
-        Integer groudId = restaurant.getGroupId();
+        Integer groudId = userHelper.getUserGroupId();
 
         // 檢查是否屬於目前使用者的群組
         userHelper.validateGroupAccess(groudId);
@@ -204,7 +206,7 @@ public class RestaurantService {
 
     /** 驗證餐廳分類是否屬於指定群組 */
     private void validateCategory(Integer groupId, Integer categoryId) {
-        if (!restaurantRepository.existsByGroupIdAndCategoryId(groupId, categoryId)) {
+        if (!restaurantCategoryRepository.existsByGroupIdAndCategoryId(groupId, categoryId)) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "群組找不到此餐廳分類");
         }
     }

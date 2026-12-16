@@ -1,1 +1,0 @@
-import{x as e}from"./index-FWmZCgio.js";var t={async register(t){await e.post(`/auth/register`,t)},async login(t){return(await e.post(`/auth/login`,t)).data}};export{t};
