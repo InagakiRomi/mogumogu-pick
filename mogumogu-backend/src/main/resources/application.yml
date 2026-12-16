@@ -42,3 +42,7 @@ admin:
   username: ${ADMIN_USERNAME:}
   email: ${ADMIN_EMAIL:}
   password: ${ADMIN_PASSWORD:}
+
+server:
+  port: ${PORT:8080}
+  address: 0.0.0.0
